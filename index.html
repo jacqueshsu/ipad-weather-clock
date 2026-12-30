@@ -61,6 +61,7 @@ body.theme-night {
   border-radius: 20px;
   padding: 16px 20px;
   position: relative;
+  overflow: hidden;
 }
 
 body.theme-dark .card {
@@ -105,6 +106,8 @@ body.theme-night .muted {
 .topbar {
   height: 40px;
   min-height: 40px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
   margin-bottom: 12px;
   display: -webkit-flex;
   display: flex;
@@ -195,15 +198,18 @@ body.theme-night .status-dot {
 .row-top {
   display: -webkit-flex;
   display: flex;
-  -webkit-flex: 1.05;
-  flex: 1.05;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
   min-height: 0;
+  min-width: 0;
   margin-bottom: 14px;
 }
 
 .clock-card {
-  -webkit-flex: 1.12;
-  flex: 1.12;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-width: 0;
+  min-height: 0;
   margin-right: 14px;
   display: -webkit-flex;
   display: flex;
@@ -214,8 +220,10 @@ body.theme-night .status-dot {
 }
 
 .weather-card {
-  -webkit-flex: 1;
-  flex: 1;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-width: 0;
+  min-height: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -453,8 +461,8 @@ body.theme-night .sun-knob {
 }
 
 .metric-box {
-  -webkit-flex: 1;
-  flex: 1;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
   border-radius: 14px;
   padding: 10px 6px;
   margin-right: 8px;
@@ -527,14 +535,17 @@ body.theme-night .aqi-vbad {
 .row-bottom {
   display: -webkit-flex;
   display: flex;
-  -webkit-flex: 1;
-  flex: 1;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
   min-height: 0;
+  min-width: 0;
 }
 
 .hourly-card {
-  -webkit-flex: 1.28;
-  flex: 1.28;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-width: 0;
+  min-height: 0;
   margin-right: 14px;
   display: -webkit-flex;
   display: flex;
@@ -543,8 +554,10 @@ body.theme-night .aqi-vbad {
 }
 
 .daily-card {
-  -webkit-flex: 1;
-  flex: 1;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-width: 0;
+  min-height: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -558,6 +571,8 @@ body.theme-night .aqi-vbad {
   align-items: center;
   -webkit-justify-content: space-between;
   justify-content: space-between;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
   margin-bottom: 10px;
 }
 
@@ -575,6 +590,8 @@ body.theme-night .aqi-vbad {
 .hourly-chart-wrap {
   width: 100%;
   height: 74px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
   margin-bottom: 4px;
 }
 
@@ -587,6 +604,7 @@ body.theme-night .aqi-vbad {
 .hourly-cols {
   -webkit-flex: 1;
   flex: 1;
+  min-height: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-align-items: stretch;
@@ -594,8 +612,9 @@ body.theme-night .aqi-vbad {
 }
 
 .hour-col {
-  -webkit-flex: 1;
-  flex: 1;
+  -webkit-flex: 1 1 0px;
+  flex: 1 1 0px;
+  min-width: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -621,14 +640,15 @@ body.theme-night .hour-col.is-now {
 }
 
 .h-temp {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .h-icon {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 .h-rain-wrap {
@@ -673,9 +693,10 @@ body.theme-night .h-rain-bar {
 }
 
 .h-rain-pct {
-  font-size: 11px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   color: #7dd3fc;
+  white-space: nowrap;
 }
 
 body.theme-light .h-rain-pct {
@@ -687,14 +708,16 @@ body.theme-night .h-rain-pct {
 }
 
 .h-time {
-  font-size: 12px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 5-Day Forecast Rows */
 .daily-list {
   -webkit-flex: 1;
   flex: 1;
+  min-height: 0;
   display: -webkit-flex;
   display: flex;
   -webkit-flex-direction: column;
@@ -1129,54 +1152,82 @@ body.theme-light .modal-box {
   #app {
     padding: 24px 16px 14px 16px;
   }
+  .card {
+    padding: 12px 16px;
+  }
   .row-top {
     -webkit-flex-direction: column;
     flex-direction: column;
-    -webkit-flex: none;
-    flex: none;
+    -webkit-flex: 1 1 0px;
+    flex: 1 1 0px;
     margin-bottom: 12px;
   }
   .clock-card {
     margin-right: 0;
     margin-bottom: 12px;
-    padding: 14px 18px;
   }
   .clock-hm {
-    font-size: 88px;
+    font-size: 74px;
+  }
+  .clock-sec {
+    font-size: 26px;
   }
   .date-main {
-    font-size: 20px;
+    font-size: 19px;
+    margin-top: 4px;
   }
-  .weather-card {
-    padding: 14px 18px;
+  .lunar-row {
+    margin-top: 4px;
+  }
+  .sun-bar-wrap {
+    margin-top: 6px;
+    padding-top: 8px;
   }
   .cw-icon {
-    width: 74px;
-    height: 74px;
+    width: 68px;
+    height: 68px;
   }
   .cw-temp {
-    font-size: 62px;
+    font-size: 58px;
+  }
+  .cw-desc {
+    font-size: 21px;
+  }
+  .metrics-grid {
+    margin-top: 6px;
+  }
+  .metric-box {
+    padding: 8px 6px;
   }
   .row-bottom {
     -webkit-flex-direction: column;
     flex-direction: column;
-    -webkit-flex: 1;
-    flex: 1;
+    -webkit-flex: 1 1 0px;
+    flex: 1 1 0px;
   }
   .hourly-card {
     margin-right: 0;
     margin-bottom: 12px;
-    -webkit-flex: 1;
-    flex: 1;
-    padding: 12px 16px;
+  }
+  .section-head {
+    margin-bottom: 6px;
   }
   .hourly-chart-wrap {
-    height: 54px;
+    height: 46px;
   }
-  .daily-card {
-    -webkit-flex: 1.05;
-    flex: 1.05;
-    padding: 12px 16px;
+  .h-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .h-rain-bar-bg {
+    height: 20px;
+  }
+  .day-row {
+    padding: 2px 4px;
+  }
+  .d-icon {
+    width: 24px;
+    height: 24px;
   }
   .city-chip {
     width: 31%;
@@ -1189,6 +1240,8 @@ body.theme-light .modal-box {
   .cw-temp { font-size: 64px; }
   .cw-icon { width: 76px; height: 76px; }
   .hourly-chart-wrap { height: 58px; }
+  .day-row { padding: 3px 4px; }
+  .d-icon { width: 26px; height: 26px; }
   .card { padding: 12px 16px; }
 }
 </style>
@@ -2026,7 +2079,7 @@ body.theme-light .modal-box {
       0.00042 * Math.sin(3 * Mp) +
       0.00042 * E * Math.sin(M + 2 * F) +
       0.00038 * E * Math.sin(M - 2 * F) -
-      0.00024 * E * Math.sin(2 * Mp - M) -
+      0.00024 * Math.sin(2 * Mp - M) -
       0.00017 * Math.sin(Om) -
       0.00007 * Math.sin(Mp + 2 * M) +
       0.00004 * Math.sin(2 * Mp - 2 * F) +
