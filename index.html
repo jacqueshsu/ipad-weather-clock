@@ -423,48 +423,134 @@ body.theme-night .sun-knob {
 }
 
 .cw-icon {
-  width: 92px;
-  height: 92px;
+  width: 108px;
+  height: 108px;
   margin-right: 12px;
   -webkit-flex-shrink: 0;
   flex-shrink: 0;
 }
 
 .cw-temp {
-  font-size: 76px;
+  font-size: 92px;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -2px;
+  line-height: 0.96;
+  letter-spacing: -3px;
   font-variant-numeric: tabular-nums;
 }
 
 .cw-right {
   text-align: right;
+  min-width: 0;
+  margin-left: 8px;
 }
 
 .cw-desc {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
 }
 
 .cw-hilo {
-  font-size: 16px;
+  font-size: 17px;
   margin-top: 6px;
   font-variant-numeric: tabular-nums;
+}
+
+/* Outing Reminder Strip */
+.cw-tip {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  border: 1px solid transparent;
+}
+
+.cw-tip-icon {
+  font-size: 18px;
+  margin-right: 9px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.cw-tip-text {
+  -webkit-flex: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+body.theme-dark .cw-tip {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+body.theme-dark .cw-tip.tip-rain {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+}
+
+body.theme-dark .cw-tip.tip-warn {
+  background-color: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.30);
+  color: #fde68a;
+}
+
+body.theme-dark .cw-tip.tip-ok {
+  background-color: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.24);
+  color: #bbf7d0;
+}
+
+body.theme-light .cw-tip {
+  background-color: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #1e293b;
+}
+
+body.theme-light .cw-tip.tip-rain {
+  background-color: rgba(2, 132, 199, 0.10);
+  border-color: rgba(2, 132, 199, 0.24);
+  color: #0369a1;
+}
+
+body.theme-light .cw-tip.tip-warn {
+  background-color: rgba(217, 119, 6, 0.11);
+  border-color: rgba(217, 119, 6, 0.26);
+  color: #92400e;
+}
+
+body.theme-light .cw-tip.tip-ok {
+  background-color: rgba(21, 128, 61, 0.09);
+  border-color: rgba(21, 128, 61, 0.22);
+  color: #166534;
+}
+
+body.theme-night .cw-tip,
+body.theme-night .cw-tip.tip-rain,
+body.theme-night .cw-tip.tip-warn,
+body.theme-night .cw-tip.tip-ok {
+  background-color: #141311;
+  border-color: #24211c;
+  color: #a89d8a;
 }
 
 /* 4 Metric Tiles */
 .metrics-grid {
   display: -webkit-flex;
   display: flex;
-  margin-top: 10px;
 }
 
 .metric-box {
   -webkit-flex: 1 1 0px;
   flex: 1 1 0px;
   border-radius: 14px;
-  padding: 10px 6px;
+  padding: 11px 6px;
   margin-right: 8px;
   text-align: center;
   min-width: 0;
@@ -492,7 +578,7 @@ body.theme-night .metric-box {
 }
 
 .metric-val {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -1184,20 +1270,36 @@ body.theme-light .modal-box {
     padding-top: 8px;
   }
   .cw-icon {
-    width: 68px;
-    height: 68px;
+    width: 58px;
+    height: 58px;
   }
   .cw-temp {
-    font-size: 58px;
+    font-size: 52px;
   }
   .cw-desc {
-    font-size: 21px;
+    font-size: 20px;
   }
-  .metrics-grid {
-    margin-top: 6px;
+  .cw-hilo {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .cw-tip {
+    padding: 6px 11px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .cw-tip-icon {
+    font-size: 15px;
+    margin-right: 7px;
   }
   .metric-box {
-    padding: 8px 6px;
+    padding: 6px 5px;
+  }
+  .metric-title {
+    margin-bottom: 3px;
+  }
+  .metric-val {
+    font-size: 18px;
   }
   .row-bottom {
     -webkit-flex-direction: column;
@@ -1237,8 +1339,11 @@ body.theme-light .modal-box {
 /* Very compact landscape height safety */
 @media (orientation: landscape) and (max-height: 700px) {
   .clock-hm { font-size: 92px; }
-  .cw-temp { font-size: 64px; }
-  .cw-icon { width: 76px; height: 76px; }
+  .cw-temp { font-size: 68px; }
+  .cw-icon { width: 80px; height: 80px; }
+  .cw-desc { font-size: 22px; }
+  .cw-tip { padding: 7px 12px; font-size: 13px; }
+  .metric-box { padding: 8px 6px; }
   .hourly-chart-wrap { height: 58px; }
   .day-row { padding: 3px 4px; }
   .d-icon { width: 26px; height: 26px; }
@@ -1305,6 +1410,11 @@ body.theme-light .modal-box {
           <div class="cw-desc" id="cw-desc">讀取中</div>
           <div class="cw-hilo muted" id="cw-hilo">最高 --° / 最低 --°</div>
         </div>
+      </div>
+
+      <div class="cw-tip" id="cw-tip">
+        <span class="cw-tip-icon" id="cw-tip-icon">🌤️</span>
+        <span class="cw-tip-text" id="cw-tip-text">載入出門小提醒中…</span>
       </div>
 
       <div class="metrics-grid">
@@ -2545,8 +2655,147 @@ body.theme-light .modal-box {
       renderDaily(daily);
     }
 
+    updateOutingTip(startIdx);
     updateSunProgress(now);
     applyTheme(now);
+  }
+
+  function isRainCode(code) {
+    return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code === 95 || code === 96 || code === 99;
+  }
+
+  function updateOutingTip(startIdxHint) {
+    var tipBox = $('cw-tip');
+    var tipIcon = $('cw-tip-icon');
+    var tipText = $('cw-tip-text');
+    if (!tipBox || !tipIcon || !tipText || !weatherData || !weatherData.current) return;
+
+    var cur = weatherData.current;
+    var hourly = weatherData.hourly;
+    var daily = weatherData.daily;
+    var now = new Date();
+    var startIdx = typeof startIdxHint === 'number' ? startIdxHint : 0;
+    var i;
+
+    if (typeof startIdxHint !== 'number' && hourly && hourly.time && hourly.time.length) {
+      for (i = 0; i < hourly.time.length; i++) {
+        var d0 = parseIsoLocal(hourly.time[i]);
+        if (d0 && d0.getTime() >= now.getTime() - 3599000) {
+          startIdx = i;
+          break;
+        }
+      }
+    }
+
+    var icon = '🌤️';
+    var text = '天氣舒適宜人，適合外出活動';
+    var cls = 'cw-tip tip-ok';
+
+    var code = cur.weather_code;
+    var temp = Math.round(cur.temperature_2m);
+    var feels = Math.round(cur.apparent_temperature);
+    var wind = Math.round(cur.wind_speed_10m || 0);
+    var isDay = cur.is_day !== 0;
+    var aqi = (aqiData && aqiData.current && aqiData.current.us_aqi !== null && aqiData.current.us_aqi !== undefined)
+      ? Math.round(aqiData.current.us_aqi) : null;
+    var uvMax = (daily && daily.uv_index_max && daily.uv_index_max[0] !== undefined)
+      ? Math.round(daily.uv_index_max[0]) : 0;
+    var todayMaxRain = (daily && daily.precipitation_probability_max && daily.precipitation_probability_max[0] !== undefined)
+      ? Math.round(daily.precipitation_probability_max[0] || 0) : 0;
+    var dayDiff = (daily && daily.temperature_2m_max && daily.temperature_2m_min)
+      ? Math.round(daily.temperature_2m_max[0] - daily.temperature_2m_min[0]) : 0;
+
+    /* Inspect next 6 hours for incoming rain or noticeable temperature drop */
+    var firstRainIdx = -1;
+    var firstRainHour = null;
+    var maxRainNext6 = 0;
+    var minTempNext6 = 999;
+    if (hourly && hourly.time && hourly.time.length) {
+      for (i = 0; i < 6; i++) {
+        var idx = startIdx + i;
+        if (idx >= hourly.time.length) break;
+        var p = hourly.precipitation_probability ? Math.round(hourly.precipitation_probability[idx] || 0) : 0;
+        var hc = hourly.weather_code ? hourly.weather_code[idx] : 0;
+        var ht = hourly.temperature_2m ? hourly.temperature_2m[idx] : temp;
+        if (p > maxRainNext6) maxRainNext6 = p;
+        if (ht < minTempNext6) minTempNext6 = ht;
+        if (firstRainIdx === -1 && (p >= 50 || isRainCode(hc))) {
+          firstRainIdx = i;
+          var hdt = parseIsoLocal(hourly.time[idx]);
+          firstRainHour = hdt ? hdt.getHours() : null;
+        }
+      }
+    }
+
+    if (code === 95 || code === 96 || code === 99) {
+      icon = '⛈️';
+      text = '目前有雷陣雨，外出請攜帶雨具並注意安全';
+      cls = 'cw-tip tip-rain';
+    } else if (isRainCode(code) || (cur.precipitation && cur.precipitation > 0)) {
+      icon = '☔';
+      text = '目前降雨中，出門記得攜帶雨具';
+      cls = 'cw-tip tip-rain';
+    } else if (firstRainIdx !== -1 && maxRainNext6 >= 50) {
+      icon = '☔';
+      if (firstRainIdx === 0 || firstRainHour === null) {
+        text = '近期降雨機率 ' + maxRainNext6 + '%，出門建議攜帶雨具';
+      } else {
+        text = pad2(firstRainHour) + ':00 後降雨機率 ' + maxRainNext6 + '%，出門記得帶傘';
+      }
+      cls = 'cw-tip tip-rain';
+    } else if (aqi !== null && aqi > 150) {
+      icon = '😷';
+      text = '空氣品質不良 (AQI ' + aqi + ')，外出請配戴口罩';
+      cls = 'cw-tip tip-warn';
+    } else if (aqi !== null && aqi > 100) {
+      icon = '😷';
+      text = '空品對敏感族群不佳 (AQI ' + aqi + ')，建議戴口罩';
+      cls = 'cw-tip tip-warn';
+    } else if (feels <= 14) {
+      icon = '🧣';
+      text = '體感偏冷 (' + feels + '°)，外出請注意保暖加衣';
+      cls = 'cw-tip';
+    } else if (feels >= 33) {
+      icon = '🥵';
+      text = '體感炎熱 (' + feels + '°)，外出多補充水分防中暑';
+      cls = 'cw-tip tip-warn';
+    } else if (isDay && uvMax >= 8 && now.getHours() >= 9 && now.getHours() <= 16) {
+      icon = '☀️';
+      text = '今日紫外線過量 (' + uvMax + ')，外出請做好防曬';
+      cls = 'cw-tip tip-warn';
+    } else if (wind >= 30) {
+      icon = '💨';
+      text = '目前風勢較強 (' + wind + ' km/h)，騎車外出請留意';
+      cls = 'cw-tip tip-warn';
+    } else if (minTempNext6 < 999 && (temp - minTempNext6) >= 5 && minTempNext6 <= 21) {
+      icon = '🧥';
+      text = '稍晚氣溫將降至 ' + Math.round(minTempNext6) + '°，建議帶件外套';
+      cls = 'cw-tip';
+    } else if (dayDiff >= 8) {
+      icon = '🧥';
+      text = '今日日夜溫差達 ' + dayDiff + '°，建議洋蔥式穿搭';
+      cls = 'cw-tip';
+    } else if (feels <= 19) {
+      icon = '🧥';
+      text = '天氣偏涼微風，出門建議搭件薄外套';
+      cls = 'cw-tip';
+    } else if (todayMaxRain >= 40) {
+      icon = '🌂';
+      text = '今日最高降雨機率 ' + todayMaxRain + '%，可備折疊傘';
+      cls = 'cw-tip tip-rain';
+    } else if (isDay && uvMax >= 6 && now.getHours() >= 9 && now.getHours() <= 16) {
+      icon = '🕶️';
+      text = '紫外線偏高 (' + uvMax + ')，外出建議防曬遮陽';
+      cls = 'cw-tip tip-warn';
+    } else if (!isDay) {
+      icon = '🌙';
+      text = '夜晚天氣穩定舒適，祝你有個好夜晚';
+      cls = 'cw-tip tip-ok';
+    }
+
+    tipBox.className = cls;
+    tipIcon.textContent = icon;
+    tipText.textContent = text;
   }
 
   function renderHourly(hourly, startIdx) {
@@ -2691,6 +2940,7 @@ body.theme-light .modal-box {
       valEl.textContent = '--';
     }
     $('m-pm25').textContent = (pm25 !== null && pm25 !== undefined) ? ('PM2.5 ' + Math.round(pm25)) : 'PM2.5 --';
+    updateOutingTip();
   }
 
   /* =========================================================
