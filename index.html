@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="台灣天氣時鐘">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" href="icon.png">
+<title>台灣天氣時鐘 · iPad 桌面儀表板</title>
+<style>
+/* =========================================================
+   Safari 12 / iOS 12 Safe Styles (No flexbox gap, no dvh)
+   Target: iPad Air 1 (1024x768 landscape / 768x1024 portrait)
+   ========================================================= */
+* {
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+/* ---------- Themes ---------- */
+body.theme-dark {
+  background-color: #0b1220;
+  background-image: -webkit-linear-gradient(155deg, #0c172b 0%, #09101d 55%, #111c33 100%);
+  background-image: linear-gradient(155deg, #0c172b 0%, #09101d 55%, #111c33 100%);
+  color: #f1f5f9;
+}
+
+body.theme-light {
+  background-color: #e9f1fb;
+  background-image: -webkit-linear-gradient(155deg, #dbeafe 0%, #eff6ff 55%, #e2ecf8 100%);
+  background-image: linear-gradient(155deg, #dbeafe 0%, #eff6ff 55%, #e2ecf8 100%);
+  color: #0f172a;
+}
+
+body.theme-night {
+  background-color: #000000;
+  background-image: none;
+  color: #bfb5a2;
+}
+
+/* Card & surface colors per theme */
+.card {
+  border-radius: 20px;
+  padding: 16px 20px;
+  position: relative;
+}
+
+body.theme-dark .card {
+  background-color: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+body.theme-light .card {
+  background-color: rgba(255, 255, 255, 0.80);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+body.theme-night .card {
+  background-color: #0c0c0c;
+  border: 1px solid #1e1c19;
+}
+
+.muted {
+  opacity: 0.70;
+}
+
+body.theme-night .muted {
+  color: #7c7467;
+  opacity: 1;
+}
+
+/* ---------- Main App Shell ---------- */
+#app {
+  width: 100%;
+  height: 100%;
+  padding: 24px 20px 16px 20px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-transition: -webkit-transform 1.2s ease;
+  transition: transform 1.2s ease;
+}
+
+/* ---------- Top Header Bar ---------- */
+.topbar {
+  height: 40px;
+  min-height: 40px;
+  margin-bottom: 12px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.topbar-left, .topbar-right {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.pill-btn {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  font-family: inherit;
+}
+
+body.theme-dark .pill-btn {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #f1f5f9;
+}
+
+body.theme-light .pill-btn {
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+body.theme-night .pill-btn {
+  background-color: #161513;
+  color: #bfb5a2;
+  border: 1px solid #282520;
+}
+
+.pill-btn:active {
+  opacity: 0.72;
+}
+
+.topbar-right .pill-btn {
+  margin-left: 8px;
+}
+
+.status-badge {
+  margin-left: 12px;
+  font-size: 13px;
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background-color: #22c55e;
+  display: inline-block;
+}
+
+.status-dot.warn {
+  background-color: #f59e0b;
+}
+
+.status-dot.err {
+  background-color: #ef4444;
+}
+
+body.theme-night .status-dot {
+  opacity: 0.65;
+}
+
+/* ---------- Top Row: Clock + Current Weather ---------- */
+.row-top {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex: 1.05;
+  flex: 1.05;
+  min-height: 0;
+  margin-bottom: 14px;
+}
+
+.clock-card {
+  -webkit-flex: 1.12;
+  flex: 1.12;
+  margin-right: 14px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.weather-card {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+/* Clock Typography */
+.clock-line {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+}
+
+.clock-hm {
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-colon {
+  display: inline-block;
+  margin: 0 2px;
+  -webkit-transition: opacity 0.25s ease;
+  transition: opacity 0.25s ease;
+}
+
+.clock-colon.dim {
+  opacity: 0.32;
+}
+
+.clock-side {
+  margin-left: 10px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: flex-end;
+  justify-content: flex-end;
+}
+
+.clock-ampm {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.clock-sec {
+  font-size: 32px;
+  font-weight: 600;
+  opacity: 0.62;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.date-main {
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+
+.lunar-row {
+  margin-top: 6px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+
+.lunar-text {
+  font-size: 16px;
+  font-weight: 500;
+  margin-right: 10px;
+}
+
+.term-badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+body.theme-dark .term-badge {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+body.theme-light .term-badge {
+  background-color: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+}
+
+body.theme-night .term-badge {
+  background-color: #1c1914;
+  color: #a89678;
+}
+
+.term-badge.today-term {
+  background-color: rgba(245, 158, 11, 0.24);
+  color: #fbbf24;
+}
+
+body.theme-light .term-badge.today-term {
+  background-color: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+
+/* Sun Progress Bar */
+.sun-bar-wrap {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+body.theme-night .sun-bar-wrap {
+  border-top-color: #1e1c19;
+}
+
+.sun-label {
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sun-track {
+  -webkit-flex: 1;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  margin: 0 12px;
+  position: relative;
+  background-color: rgba(148, 163, 184, 0.22);
+}
+
+body.theme-night .sun-track {
+  background-color: #1f1d1a;
+}
+
+.sun-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-image: -webkit-linear-gradient(left, #f59e0b, #fbbf24);
+  background-image: linear-gradient(to right, #f59e0b, #fbbf24);
+  width: 0%;
+}
+
+body.theme-night .sun-fill {
+  background-image: none;
+  background-color: #6b5b3e;
+}
+
+.sun-knob {
+  position: absolute;
+  top: -4px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background-color: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+  left: 0%;
+}
+
+body.theme-night .sun-knob {
+  background-color: #8c7752;
+  box-shadow: none;
+}
+
+/* Current Weather Top */
+.cw-main {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.cw-left {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.cw-icon {
+  width: 92px;
+  height: 92px;
+  margin-right: 12px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.cw-temp {
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cw-right {
+  text-align: right;
+}
+
+.cw-desc {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.cw-hilo {
+  font-size: 16px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4 Metric Tiles */
+.metrics-grid {
+  display: -webkit-flex;
+  display: flex;
+  margin-top: 10px;
+}
+
+.metric-box {
+  -webkit-flex: 1;
+  flex: 1;
+  border-radius: 14px;
+  padding: 10px 6px;
+  margin-right: 8px;
+  text-align: center;
+  min-width: 0;
+}
+
+.metric-box:last-child {
+  margin-right: 0;
+}
+
+body.theme-dark .metric-box {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+body.theme-light .metric-box {
+  background-color: rgba(15, 23, 42, 0.045);
+}
+
+body.theme-night .metric-box {
+  background-color: #141311;
+}
+
+.metric-title {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.metric-val {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.aqi-tag {
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 3px;
+}
+
+.metric-sub {
+  font-size: 11px;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* AQI Colors */
+.aqi-good { color: #22c55e; }
+.aqi-mod  { color: #eab308; }
+.aqi-usg  { color: #f97316; }
+.aqi-bad  { color: #ef4444; }
+.aqi-vbad { color: #a855f7; }
+
+body.theme-light .aqi-good { color: #15803d; }
+body.theme-light .aqi-mod  { color: #a16207; }
+body.theme-light .aqi-usg  { color: #c2410c; }
+body.theme-light .aqi-bad  { color: #b91c1c; }
+
+body.theme-night .aqi-good,
+body.theme-night .aqi-mod,
+body.theme-night .aqi-usg,
+body.theme-night .aqi-bad,
+body.theme-night .aqi-vbad {
+  opacity: 0.78;
+}
+
+/* ---------- Bottom Row: 12-Hour + 5-Day ---------- */
+.row-bottom {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+.hourly-card {
+  -webkit-flex: 1.28;
+  flex: 1.28;
+  margin-right: 14px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.daily-card {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+}
+
+.section-head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.section-note {
+  font-size: 12px;
+}
+
+/* Hourly Chart + Columns */
+.hourly-chart-wrap {
+  width: 100%;
+  height: 74px;
+  margin-bottom: 4px;
+}
+
+.hourly-chart-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hourly-cols {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: stretch;
+  align-items: stretch;
+}
+
+.hour-col {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 4px 1px;
+  border-radius: 10px;
+}
+
+.hour-col.is-now {
+  background-color: rgba(56, 189, 248, 0.12);
+}
+
+body.theme-light .hour-col.is-now {
+  background-color: rgba(2, 132, 199, 0.09);
+}
+
+body.theme-night .hour-col.is-now {
+  background-color: #171512;
+}
+
+.h-temp {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.h-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.h-rain-wrap {
+  width: 100%;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.h-rain-bar-bg {
+  width: 10px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.16);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+body.theme-night .h-rain-bar-bg {
+  background-color: #1a1917;
+}
+
+.h-rain-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 999px;
+  background-color: #38bdf8;
+}
+
+body.theme-light .h-rain-bar {
+  background-color: #0284c7;
+}
+
+body.theme-night .h-rain-bar {
+  background-color: #4b738a;
+}
+
+.h-rain-pct {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #7dd3fc;
+}
+
+body.theme-light .h-rain-pct {
+  color: #0369a1;
+}
+
+body.theme-night .h-rain-pct {
+  color: #708896;
+}
+
+.h-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5-Day Forecast Rows */
+.daily-list {
+  -webkit-flex: 1;
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+}
+
+.day-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  padding: 5px 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.day-row:last-child {
+  border-bottom: none;
+}
+
+body.theme-night .day-row {
+  border-bottom-color: #1a1815;
+}
+
+.d-name-wrap {
+  width: 78px;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.d-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.d-date {
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.d-icon {
+  width: 30px;
+  height: 30px;
+  margin-right: 6px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.d-rain {
+  width: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+body.theme-light .d-rain {
+  color: #0369a1;
+}
+
+body.theme-night .d-rain {
+  color: #708896;
+}
+
+.d-min {
+  width: 34px;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 8px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+.d-bar-track {
+  -webkit-flex: 1;
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.18);
+  position: relative;
+  overflow: hidden;
+}
+
+body.theme-night .d-bar-track {
+  background-color: #1a1917;
+}
+
+.d-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background-image: -webkit-linear-gradient(left, #38bdf8, #fbbf24, #f97316);
+  background-image: linear-gradient(to right, #38bdf8, #fbbf24, #f97316);
+}
+
+body.theme-night .d-bar-fill {
+  background-image: none;
+  background-color: #75644a;
+}
+
+.d-max {
+  width: 34px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 8px;
+  -webkit-flex-shrink: 0;
+  flex-shrink: 0;
+}
+
+/* ---------- Modal (City & Settings) ---------- */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.68);
+  display: none;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: -webkit-flex;
+  display: flex;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 620px;
+  max-height: 88%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 22px;
+  padding: 22px 24px;
+  background-color: #151e30;
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+body.theme-light .modal-box {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.modal-head {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.close-btn {
+  border: none;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background-color: rgba(148, 163, 184, 0.22);
+  color: inherit;
+}
+
+.city-grid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  margin: -4px;
+}
+
+.city-chip {
+  width: 23%;
+  margin: 1%;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background-color: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+
+.city-chip.full-row {
+  width: 98%;
+  margin-bottom: 10px;
+  border-style: dashed;
+}
+
+.city-chip.active {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  border-style: solid;
+  color: #ffffff;
+}
+
+.loc-info-bar {
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background-color: rgba(148, 163, 184, 0.14);
+  line-height: 1.45;
+}
+
+.search-row {
+  display: -webkit-flex;
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.text-input {
+  -webkit-flex: 1;
+  flex: 1;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 15px;
+  background-color: rgba(148, 163, 184, 0.10);
+  color: inherit;
+  outline: none;
+  font-family: inherit;
+  -webkit-appearance: none;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: #0284c7;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.action-btn:active {
+  opacity: 0.78;
+}
+
+.search-results {
+  margin-bottom: 12px;
+}
+
+.search-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 6px;
+  background-color: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.search-item small {
+  display: block;
+  font-size: 11px;
+  opacity: 0.72;
+  margin-top: 2px;
+}
+
+.modal-subhead {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.75;
+  margin: 12px 0 8px 0;
+}
+
+.coord-row {
+  display: -webkit-flex;
+  display: flex;
+  margin-bottom: 6px;
+}
+
+.coord-row .text-input {
+  margin-right: 8px;
+}
+
+.coord-row .text-input:last-of-type {
+  margin-right: 0;
+}
+
+.setting-row {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.setting-sub {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+.seg-group {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.30);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.seg-btn.active {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+.modal-tip {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  background-color: rgba(148, 163, 184, 0.12);
+}
+
+/* ---------- Portrait Mode (iPad 768x1024) ---------- */
+@media (orientation: portrait), (max-width: 820px) {
+  #app {
+    padding: 24px 16px 14px 16px;
+  }
+  .row-top {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-flex: none;
+    flex: none;
+    margin-bottom: 12px;
+  }
+  .clock-card {
+    margin-right: 0;
+    margin-bottom: 12px;
+    padding: 14px 18px;
+  }
+  .clock-hm {
+    font-size: 88px;
+  }
+  .date-main {
+    font-size: 20px;
+  }
+  .weather-card {
+    padding: 14px 18px;
+  }
+  .cw-icon {
+    width: 74px;
+    height: 74px;
+  }
+  .cw-temp {
+    font-size: 62px;
+  }
+  .row-bottom {
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-flex: 1;
+    flex: 1;
+  }
+  .hourly-card {
+    margin-right: 0;
+    margin-bottom: 12px;
+    -webkit-flex: 1;
+    flex: 1;
+    padding: 12px 16px;
+  }
+  .hourly-chart-wrap {
+    height: 54px;
+  }
+  .daily-card {
+    -webkit-flex: 1.05;
+    flex: 1.05;
+    padding: 12px 16px;
+  }
+  .city-chip {
+    width: 31%;
+  }
+}
+
+/* Very compact landscape height safety */
+@media (orientation: landscape) and (max-height: 700px) {
+  .clock-hm { font-size: 92px; }
+  .cw-temp { font-size: 64px; }
+  .cw-icon { width: 76px; height: 76px; }
+  .hourly-chart-wrap { height: 58px; }
+  .card { padding: 12px 16px; }
+}
+</style>
+</head>
+<body class="theme-dark">
+<div id="app">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="pill-btn" id="btn-city">📍 <span id="city-label">自動定位中…</span> ▾</button>
+      <div class="status-badge muted" id="status-wrap">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">載入天氣資料中…</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="pill-btn" id="btn-refresh" title="立即更新">↻ 更新</button>
+      <button type="button" class="pill-btn" id="btn-theme">🌓 <span id="theme-label">自動</span></button>
+      <button type="button" class="pill-btn" id="btn-settings">⚙ 設定</button>
+    </div>
+  </div>
+
+  <!-- Top Row: Clock + Current Weather -->
+  <div class="row-top">
+    <!-- Clock & Lunar Calendar -->
+    <div class="card clock-card">
+      <div>
+        <div class="clock-line">
+          <div class="clock-hm" id="clock-hm">--<span class="clock-colon">:</span>--</div>
+          <div class="clock-side">
+            <div class="clock-ampm muted" id="clock-ampm"></div>
+            <div class="clock-sec" id="clock-sec">00</div>
+          </div>
+        </div>
+        <div class="date-main" id="date-main">----年--月--日 · 星期-</div>
+        <div class="lunar-row">
+          <span class="lunar-text muted" id="lunar-text">農曆計算中…</span>
+          <span class="term-badge" id="term-badge">節氣計算中…</span>
+        </div>
+      </div>
+
+      <div class="sun-bar-wrap">
+        <span class="sun-label muted" id="sunrise-label">日出 --:--</span>
+        <div class="sun-track">
+          <div class="sun-fill" id="sun-fill"></div>
+          <div class="sun-knob" id="sun-knob"></div>
+        </div>
+        <span class="sun-label muted" id="sunset-label">日落 --:--</span>
+      </div>
+    </div>
+
+    <!-- Current Weather + AQI -->
+    <div class="card weather-card">
+      <div class="cw-main">
+        <div class="cw-left">
+          <div class="cw-icon" id="cw-icon"></div>
+          <div class="cw-temp" id="cw-temp">--°</div>
+        </div>
+        <div class="cw-right">
+          <div class="cw-desc" id="cw-desc">讀取中</div>
+          <div class="cw-hilo muted" id="cw-hilo">最高 --° / 最低 --°</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-title muted">體感溫度</div>
+          <div class="metric-val" id="m-feels">--°</div>
+          <div class="metric-sub muted" id="m-wind">風速 -- km/h</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title muted">降雨機率</div>
+          <div class="metric-val" id="m-rain">--%</div>
+          <div class="metric-sub muted" id="m-rain-sub">本小時預估</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title muted">相對濕度</div>
+          <div class="metric-val" id="m-hum">--%</div>
+          <div class="metric-sub muted" id="m-uv">紫外線 --</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-title muted">空氣品質</div>
+          <div class="metric-val" id="m-aqi">--</div>
+          <div class="metric-sub muted" id="m-pm25">PM2.5 --</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: 12-Hour Trend + 5-Day Forecast -->
+  <div class="row-bottom">
+    <div class="card hourly-card">
+      <div class="section-head">
+        <div class="section-title">未來 12 小時趨勢</div>
+        <div class="section-note muted">氣溫曲線 · 降雨機率</div>
+      </div>
+      <div class="hourly-chart-wrap" id="hourly-chart"></div>
+      <div class="hourly-cols" id="hourly-cols"></div>
+    </div>
+
+    <div class="card daily-card">
+      <div class="section-head">
+        <div class="section-title">未來 5 天預報</div>
+        <div class="section-note muted" id="daily-note">降雨 · 溫度區間</div>
+      </div>
+      <div class="daily-list" id="daily-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- City Picker Modal -->
+<div class="modal-backdrop" id="modal-city">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">選擇位置（支援鄉鎮市區／精準座標）</div>
+      <button type="button" class="close-btn" id="close-city">✕</button>
+    </div>
+
+    <div class="loc-info-bar" id="loc-info-bar">正在讀取定位資訊…</div>
+
+    <div class="search-row">
+      <input type="text" class="text-input" id="loc-search-input" placeholder="搜尋鄉鎮市區或地名（例：板橋、竹北、西屯、內湖）">
+      <button type="button" class="action-btn" id="btn-loc-search">搜尋</button>
+    </div>
+    <div class="search-results" id="loc-search-results"></div>
+
+    <div class="modal-subhead">自動定位 / 快速選擇縣市</div>
+    <div class="city-grid" id="city-grid"></div>
+
+    <div class="modal-subhead">直接貼上精確經緯度（可從 Google Maps 複製，精準到住家）</div>
+    <div class="coord-row">
+      <input type="text" class="text-input" id="coord-name-input" placeholder="顯示名稱（例：板橋家）" style="max-width: 170px;">
+      <input type="text" class="text-input" id="coord-latlon-input" placeholder="經緯度（例：25.0123, 121.4654）">
+      <button type="button" class="action-btn" id="btn-coord-apply">套用</button>
+    </div>
+    <div class="modal-tip" style="margin-top:8px;">
+      📌 <b>精準度說明：</b>透過 <b>HTTPS</b> 開啟（如 Netlify / GitHub Pages）時，自動定位會啟用 iPad Wi-Fi 高精準定位（約 20～100 公尺，顯示至鄉鎮市區／里）；區網 HTTP 則自動改為 IP 定位（約數公里），建議改用上方搜尋或貼上座標。
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="modal-settings">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">顯示設定</div>
+      <button type="button" class="close-btn" id="close-settings">✕</button>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">外觀主題</div>
+        <div class="setting-sub">「自動」會依日出日落切換淺／深色，23:00–06:00 可切極暗</div>
+      </div>
+      <div class="seg-group" id="seg-theme">
+        <button type="button" class="seg-btn" data-val="auto">自動</button>
+        <button type="button" class="seg-btn" data-val="dark">深色</button>
+        <button type="button" class="seg-btn" data-val="night">極暗</button>
+        <button type="button" class="seg-btn" data-val="light">淺色</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">自動模式深夜轉極暗（23:00–06:00）</div>
+        <div class="setting-sub">放臥室或床頭時建議開啟，半夜不刺眼</div>
+      </div>
+      <div class="seg-group" id="seg-bedside">
+        <button type="button" class="seg-btn" data-val="1">開啟</button>
+        <button type="button" class="seg-btn" data-val="0">關閉</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">時間格式</div>
+        <div class="setting-sub">24 小時制或 12 小時制（上午／下午）</div>
+      </div>
+      <div class="seg-group" id="seg-hour24">
+        <button type="button" class="seg-btn" data-val="1">24 小時</button>
+        <button type="button" class="seg-btn" data-val="0">12 小時</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">顯示秒數</div>
+        <div class="setting-sub">關閉可讓畫面更安靜省電</div>
+      </div>
+      <div class="seg-group" id="seg-sec">
+        <button type="button" class="seg-btn" data-val="1">顯示</button>
+        <button type="button" class="seg-btn" data-val="0">隱藏</button>
+      </div>
+    </div>
+
+    <div class="modal-tip">
+      💡 <b>iPad Air 1（iOS 12）專用螢幕小提示：</b><br>
+      1. 在 Safari 點「分享」→「加入主畫面」，從主畫面開啟即可隱藏網址列全螢幕。<br>
+      2. 至「設定」→「螢幕顯示與亮度」→「自動鎖定」選「永不」。<br>
+      3. 畫面每 10 分鐘會自動微幅位移 2px 保護螢幕；天氣與空氣品質每 15 分鐘自動更新。
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Strict ES5 JavaScript — 100% compatible with iOS 12 Safari 12
+   ========================================================= */
+(function () {
+  'use strict';
+
+  /* ---------- Taiwan 22 Cities & Counties ---------- */
+  var CITIES = [
+    { id: 'taipei',    name: '台北市', lat: 25.0330, lon: 121.5654 },
+    { id: 'newtaipei', name: '新北市', lat: 25.0120, lon: 121.4657 },
+    { id: 'keelung',   name: '基隆市', lat: 25.1276, lon: 121.7392 },
+    { id: 'taoyuan',   name: '桃園市', lat: 24.9936, lon: 121.3010 },
+    { id: 'hsinchu',   name: '新竹市', lat: 24.8138, lon: 120.9675 },
+    { id: 'hsinchuc',  name: '新竹縣', lat: 24.8387, lon: 121.0177 },
+    { id: 'miaoli',    name: '苗栗縣', lat: 24.5602, lon: 120.8214 },
+    { id: 'taichung',  name: '台中市', lat: 24.1477, lon: 120.6736 },
+    { id: 'changhua',  name: '彰化縣', lat: 24.0518, lon: 120.5161 },
+    { id: 'nantou',    name: '南投縣', lat: 23.9610, lon: 120.9719 },
+    { id: 'yunlin',    name: '雲林縣', lat: 23.7092, lon: 120.4313 },
+    { id: 'chiayi',    name: '嘉義市', lat: 23.4801, lon: 120.4491 },
+    { id: 'chiayic',   name: '嘉義縣', lat: 23.4518, lon: 120.2555 },
+    { id: 'tainan',    name: '台南市', lat: 22.9999, lon: 120.2269 },
+    { id: 'kaohsiung', name: '高雄市', lat: 22.6273, lon: 120.3014 },
+    { id: 'pingtung',  name: '屏東縣', lat: 22.6714, lon: 120.4879 },
+    { id: 'yilan',     name: '宜蘭縣', lat: 24.7570, lon: 121.7530 },
+    { id: 'hualien',   name: '花蓮縣', lat: 23.9911, lon: 121.6112 },
+    { id: 'taitung',   name: '台東縣', lat: 22.7583, lon: 121.1444 },
+    { id: 'penghu',    name: '澎湖縣', lat: 23.5712, lon: 119.5793 },
+    { id: 'kinmen',    name: '金門縣', lat: 24.4493, lon: 118.3767 },
+    { id: 'matsu',     name: '連江縣', lat: 26.1505, lon: 119.9499 }
+  ];
+
+  var DEFAULT_SETTINGS = {
+    cityId: 'auto',     /* 'auto' or one of CITIES[].id */
+    theme: 'auto',      /* auto | dark | night | light */
+    bedsideNight: true, /* auto mode switches to ultra-dark 23:00-06:00 */
+    hour24: true,
+    showSec: true
+  };
+
+  var STORAGE_KEY = 'tw_ipad_weather_settings_v1';
+  var CACHE_PREFIX = 'tw_ipad_weather_cache_v1_';
+  var AUTO_LOC_KEY = 'tw_ipad_weather_autoloc_v1';
+  var CUSTOM_LOC_KEY = 'tw_ipad_weather_customloc_v1';
+
+  var settings = loadSettings();
+  var autoLocation = loadStoredLocation(AUTO_LOC_KEY);
+  var customLocation = loadStoredLocation(CUSTOM_LOC_KEY);
+  var activeTarget = null;
+  var weatherData = null;
+  var aqiData = null;
+  var lastSuccessTime = null;
+  var lastLunarDayKey = '';
+  var useLocalProxy = null; /* null=auto-detect, true=use /api/*, false=direct Open-Meteo */
+  var shiftIndex = 0;
+  var fetchTimer = null;
+
+  /* ---------- Utilities ---------- */
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+
+  function deg2rad(d) {
+    return d * Math.PI / 180.0;
+  }
+
+  function mod360(x) {
+    var r = x % 360.0;
+    return r < 0 ? r + 360.0 : r;
+  }
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      /* ignore private browsing quota errors */
+    }
+  }
+
+  function loadSettings() {
+    var out = {
+      cityId: DEFAULT_SETTINGS.cityId,
+      theme: DEFAULT_SETTINGS.theme,
+      bedsideNight: DEFAULT_SETTINGS.bedsideNight,
+      hour24: DEFAULT_SETTINGS.hour24,
+      showSec: DEFAULT_SETTINGS.showSec
+    };
+    var raw = safeGetStorage(STORAGE_KEY);
+    if (raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.cityId === 'string') out.cityId = parsed.cityId;
+          if (typeof parsed.theme === 'string') out.theme = parsed.theme;
+          if (typeof parsed.bedsideNight === 'boolean') out.bedsideNight = parsed.bedsideNight;
+          if (typeof parsed.hour24 === 'boolean') out.hour24 = parsed.hour24;
+          if (typeof parsed.showSec === 'boolean') out.showSec = parsed.showSec;
+        }
+      } catch (e) {
+        /* fallback to defaults */
+      }
+    }
+    return out;
+  }
+
+  function saveSettings() {
+    safeSetStorage(STORAGE_KEY, JSON.stringify(settings));
+  }
+
+  function getCityById(id) {
+    var i;
+    for (i = 0; i < CITIES.length; i++) {
+      if (CITIES[i].id === id) return CITIES[i];
+    }
+    return CITIES[0];
+  }
+
+  function loadStoredLocation(key) {
+    var raw = safeGetStorage(key);
+    if (!raw) return null;
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj.lat === 'number' && typeof obj.lon === 'number' && !isNaN(obj.lat) && !isNaN(obj.lon)) {
+        return obj;
+      }
+    } catch (e) {
+      /* ignore */
+    }
+    return null;
+  }
+
+  function saveAutoLocation(loc) {
+    autoLocation = loc;
+    safeSetStorage(AUTO_LOC_KEY, JSON.stringify(loc));
+  }
+
+  function saveCustomLocation(loc) {
+    customLocation = loc;
+    safeSetStorage(CUSTOM_LOC_KEY, JSON.stringify(loc));
+  }
+
+  function findNearestTaiwanCity(lat, lon) {
+    var best = null;
+    var bestDist = 999999;
+    var i, dLat, dLon, dist;
+    for (i = 0; i < CITIES.length; i++) {
+      dLat = CITIES[i].lat - lat;
+      dLon = (CITIES[i].lon - lon) * Math.cos(deg2rad(lat));
+      dist = Math.sqrt(dLat * dLat + dLon * dLon) * 111.0;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = CITIES[i];
+      }
+    }
+    return { city: best, km: bestDist };
+  }
+
+  function formatTaiwanAddressFromNominatim(addr) {
+    if (!addr) return '';
+    var city = addr.city || addr.county || '';
+    var dist = addr.city_district || addr.town || addr.suburb || '';
+    var village = addr.village || addr.neighbourhood || '';
+    /* Avoid duplicate parts like "臺北市 臺北市" */
+    if (dist === city) dist = '';
+    if (village === dist || village === city) village = '';
+    var parts = [];
+    if (city) parts.push(city);
+    if (dist) parts.push(dist);
+    if (village && parts.length < 3) parts.push(village);
+    return parts.join(' ');
+  }
+
+  function formatAddressFromBigDataCloud(data) {
+    if (!data) return '';
+    var sub = data.principalSubdivision || '';
+    var city = data.city || '';
+    var loc = data.locality || '';
+    var parts = [];
+    if (sub) parts.push(sub);
+    if (city && city !== sub) parts.push(city);
+    if (loc && loc !== city && loc !== sub) parts.push(loc);
+    return parts.join(' ');
+  }
+
+  function reverseGeocode(lat, lon, callback) {
+    var latStr = lat.toFixed(5);
+    var lonStr = lon.toFixed(5);
+    var canProxy = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                   window.location.hostname !== '' &&
+                   useLocalProxy !== false;
+
+    function parseResult(data) {
+      if (!data) return '';
+      if (data.label && typeof data.label === 'string') return data.label;
+      if (data.address) return formatTaiwanAddressFromNominatim(data.address);
+      if (data.principalSubdivision || data.locality || data.city) {
+        return formatAddressFromBigDataCloud(data);
+      }
+      return '';
+    }
+
+    function tryDirectBdc() {
+      var url = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + latStr + '&longitude=' + lonStr + '&localityLanguage=zh-Hant';
+      xhrGetJson(url, 7000, function (d) {
+        callback(parseResult(d));
+      }, function () {
+        callback('');
+      });
+    }
+
+    function tryDirectNominatim() {
+      var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + latStr + '&lon=' + lonStr + '&accept-language=zh-TW';
+      xhrGetJson(url, 7000, function (d) {
+        var name = parseResult(d);
+        if (name) {
+          callback(name);
+        } else {
+          tryDirectBdc();
+        }
+      }, tryDirectBdc);
+    }
+
+    if (canProxy) {
+      xhrGetJson('/api/revgeo?lat=' + latStr + '&lon=' + lonStr, 8000, function (d) {
+        var name = parseResult(d);
+        if (name) {
+          useLocalProxy = true;
+          callback(name);
+        } else {
+          tryDirectNominatim();
+        }
+      }, tryDirectNominatim);
+    } else {
+      tryDirectNominatim();
+    }
+  }
+
+  function buildAutoLocObject(lat, lon, source, fallbackCityName, accuracy) {
+    var nearest = findNearestTaiwanCity(lat, lon);
+    var label;
+    if (nearest.city && nearest.km <= 120) {
+      label = nearest.city.name;
+    } else if (fallbackCityName) {
+      label = fallbackCityName;
+    } else {
+      label = lat.toFixed(3) + ', ' + lon.toFixed(3);
+    }
+    return {
+      id: 'auto',
+      name: label + (source === 'gps' ? ' · 定位' : ' · IP定位'),
+      baseName: label,
+      lat: lat,
+      lon: lon,
+      source: source,
+      accuracy: (typeof accuracy === 'number' && !isNaN(accuracy)) ? Math.round(accuracy) : null
+    };
+  }
+
+  function enrichAndDeliverAutoLoc(loc, callback) {
+    /* First deliver immediately if we already have a close cached precise name */
+    if (autoLocation && autoLocation.preciseName &&
+        Math.abs(autoLocation.lat - loc.lat) < 0.004 &&
+        Math.abs(autoLocation.lon - loc.lon) < 0.004) {
+      loc.preciseName = autoLocation.preciseName;
+      loc.name = autoLocation.preciseName + (loc.source === 'gps' ? '' : ' · IP');
+      saveAutoLocation(loc);
+      callback(loc);
+      return;
+    }
+
+    saveAutoLocation(loc);
+    callback(loc);
+
+    /* Asynchronously resolve fine-grained district/village name */
+    reverseGeocode(loc.lat, loc.lon, function (precise) {
+      if (precise && settings.cityId === 'auto') {
+        loc.preciseName = precise;
+        loc.name = precise + (loc.source === 'gps' ? '' : ' · IP');
+        saveAutoLocation(loc);
+        activeTarget = loc;
+        $('city-label').textContent = loc.name;
+        updateLocInfoBar();
+      }
+    });
+  }
+
+  function detectAutoLocation(callback) {
+    var isSecure = window.location.protocol === 'https:' ||
+                   window.location.hostname === 'localhost' ||
+                   window.location.hostname === '127.0.0.1';
+
+    function fallbackIpGeo() {
+      var canProxy = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                     window.location.hostname !== '' &&
+                     useLocalProxy !== false;
+
+      function parseIpResp(data, doneCb) {
+        if (!data) { doneCb(null); return; }
+        var lat = parseFloat(data.latitude);
+        var lon = parseFloat(data.longitude);
+        if (!isNaN(lat) && !isNaN(lon)) {
+          doneCb(buildAutoLocObject(lat, lon, 'ip', data.city || '', null));
+        } else {
+          doneCb(null);
+        }
+      }
+
+      function tryDirectGeoJs() {
+        xhrGetJson('https://get.geojs.io/v1/ip/geo.json', 8000, function (d1) {
+          parseIpResp(d1, function (loc) {
+            if (loc) {
+              enrichAndDeliverAutoLoc(loc, callback);
+            } else {
+              tryDirectIpWho();
+            }
+          });
+        }, tryDirectIpWho);
+      }
+
+      function tryDirectIpWho() {
+        xhrGetJson('https://ipwho.is/', 8000, function (d2) {
+          parseIpResp(d2, function (loc) {
+            if (loc) {
+              enrichAndDeliverAutoLoc(loc, callback);
+            } else {
+              callback(autoLocation || CITIES[0]);
+            }
+          });
+        }, function () {
+          callback(autoLocation || CITIES[0]);
+        });
+      }
+
+      if (canProxy) {
+        xhrGetJson('/api/geo', 8000, function (d0) {
+          parseIpResp(d0, function (loc) {
+            if (loc) {
+              useLocalProxy = true;
+              enrichAndDeliverAutoLoc(loc, callback);
+            } else {
+              tryDirectGeoJs();
+            }
+          });
+        }, tryDirectGeoJs);
+      } else {
+        tryDirectGeoJs();
+      }
+    }
+
+    if (isSecure && navigator && navigator.geolocation && navigator.geolocation.getCurrentPosition) {
+      var settled = false;
+      var guardTimer = setTimeout(function () {
+        if (!settled) {
+          settled = true;
+          fallbackIpGeo();
+        }
+      }, 10500);
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guardTimer);
+          if (pos && pos.coords) {
+            var loc = buildAutoLocObject(pos.coords.latitude, pos.coords.longitude, 'gps', '', pos.coords.accuracy);
+            enrichAndDeliverAutoLoc(loc, callback);
+          } else {
+            fallbackIpGeo();
+          }
+        }, function () {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guardTimer);
+          fallbackIpGeo();
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+        return;
+      } catch (e) {
+        clearTimeout(guardTimer);
+      }
+    }
+
+    fallbackIpGeo();
+  }
+
+  function updateLocInfoBar() {
+    var el = $('loc-info-bar');
+    if (!el) return;
+    var t = activeTarget;
+    if (!t) {
+      el.textContent = '目前尚未取得座標。';
+      return;
+    }
+    var modeText = '手動縣市';
+    if (settings.cityId === 'auto') {
+      if (t.source === 'gps') {
+        modeText = 'Wi-Fi 高精準定位' + (t.accuracy ? (' ±' + t.accuracy + 'm') : '');
+      } else {
+        modeText = 'IP 粗略定位';
+      }
+    } else if (settings.cityId === 'custom') {
+      modeText = '自訂精細地點';
+    }
+    el.textContent = '目前使用：' + t.name + '（' + t.lat.toFixed(4) + ', ' + t.lon.toFixed(4) + ' · ' + modeText + '）';
+  }
+
+  /* Safari-safe ISO local datetime parser ("YYYY-MM-DDTHH:MM" or "YYYY-MM-DD") */
+  function parseIsoLocal(str) {
+    if (!str || typeof str !== 'string') return null;
+    var parts = str.split('T');
+    var dParts = parts[0].split('-');
+    var y = parseInt(dParts[0], 10);
+    var m = parseInt(dParts[1], 10);
+    var d = parseInt(dParts[2], 10);
+    var hh = 0;
+    var mm = 0;
+    if (parts.length > 1 && parts[1]) {
+      var tParts = parts[1].split(':');
+      hh = parseInt(tParts[0], 10) || 0;
+      mm = parseInt(tParts[1], 10) || 0;
+    }
+    return new Date(y, m - 1, d, hh, mm, 0, 0);
+  }
+
+  function xhrGetJson(url, timeoutMs, onSuccess, onError) {
+    var xhr = new XMLHttpRequest();
+    var done = false;
+    xhr.open('GET', url, true);
+    xhr.timeout = timeoutMs || 12000;
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4 && !done) {
+        done = true;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            var json = JSON.parse(xhr.responseText);
+            onSuccess(json);
+          } catch (e) {
+            onError('JSON_PARSE');
+          }
+        } else {
+          onError('HTTP_' + xhr.status);
+        }
+      }
+    };
+    xhr.ontimeout = function () {
+      if (!done) {
+        done = true;
+        onError('TIMEOUT');
+      }
+    };
+    xhr.onerror = function () {
+      if (!done) {
+        done = true;
+        onError('NETWORK');
+      }
+    };
+    try {
+      xhr.send(null);
+    } catch (e) {
+      if (!done) {
+        done = true;
+        onError('SEND_ERR');
+      }
+    }
+  }
+
+  /* =========================================================
+     Astronomical Chinese Lunar Calendar & 24 Solar Terms (UTC+8)
+     Meeus Ch. 25 (Sun) & Ch. 49 (New Moon) — verified vs CWA
+     ========================================================= */
+  var SOLAR_TERMS = [
+    { deg: 285, name: '小寒' }, { deg: 300, name: '大寒' },
+    { deg: 315, name: '立春' }, { deg: 330, name: '雨水' },
+    { deg: 345, name: '驚蟄' }, { deg: 0,   name: '春分' },
+    { deg: 15,  name: '清明' }, { deg: 30,  name: '穀雨' },
+    { deg: 45,  name: '立夏' }, { deg: 60,  name: '小滿' },
+    { deg: 75,  name: '芒種' }, { deg: 90,  name: '夏至' },
+    { deg: 105, name: '小暑' }, { deg: 120, name: '大暑' },
+    { deg: 135, name: '立秋' }, { deg: 150, name: '處暑' },
+    { deg: 165, name: '白露' }, { deg: 180, name: '秋分' },
+    { deg: 195, name: '寒露' }, { deg: 210, name: '霜降' },
+    { deg: 225, name: '立冬' }, { deg: 240, name: '小雪' },
+    { deg: 255, name: '大雪' }, { deg: 270, name: '冬至' }
+  ];
+
+  var STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+  var BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+  var ZODIACS = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+  var LUNAR_MONTHS = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '臘月'];
+  var LUNAR_DAYS = [
+    '', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'
+  ];
+
+  function jdFromUtc(y, m, d, h) {
+    var hh = h || 0;
+    if (m <= 2) {
+      y -= 1;
+      m += 12;
+    }
+    var A = Math.floor(y / 100);
+    var B = 2 - A + Math.floor(A / 4);
+    return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + hh / 24.0 + B - 1524.5;
+  }
+
+  function ymdFromJd(jd) {
+    var z = Math.floor(jd + 0.5);
+    var a;
+    if (z < 2299161) {
+      a = z;
+    } else {
+      var alpha = Math.floor((z - 1867216.25) / 36524.25);
+      a = z + 1 + alpha - Math.floor(alpha / 4);
+    }
+    var b = a + 1524;
+    var c = Math.floor((b - 122.1) / 365.25);
+    var d = Math.floor(365.25 * c);
+    var e = Math.floor((b - d) / 30.6001);
+    var day = b - d - Math.floor(30.6001 * e);
+    var month = e < 14 ? e - 1 : e - 13;
+    var year = month > 2 ? c - 4716 : c - 4715;
+    return { y: year, m: month, d: day };
+  }
+
+  function deltaTDays(year) {
+    var t = year - 2000.0;
+    var sec = 62.92 + 0.32217 * t + 0.005589 * t * t;
+    return sec / 86400.0;
+  }
+
+  function sunLongitude(jde) {
+    var T = (jde - 2451545.0) / 36525.0;
+    var L0 = mod360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    var M = deg2rad(mod360(357.52911 + 35999.05029 * T - 0.0001537 * T * T));
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * M)
+          + 0.000289 * Math.sin(3 * M);
+    var omega = deg2rad(125.04 - 1934.136 * T);
+    return mod360(L0 + C - 0.00569 - 0.00478 * Math.sin(omega));
+  }
+
+  function findSolarTermJdTw(year, targetDeg) {
+    var approxDay = mod360(targetDeg - 280.0) / 360.0 * 365.2422;
+    var jde = jdFromUtc(year, 1, 1, 0) + approxDay;
+    var i, lon, diff;
+    for (i = 0; i < 8; i++) {
+      lon = sunLongitude(jde);
+      diff = mod360(targetDeg - lon + 540.0) - 180.0;
+      jde += diff / 0.98564736;
+    }
+    return jde - deltaTDays(year) + 8.0 / 24.0;
+  }
+
+  function newMoonJde(k) {
+    var T = k / 1236.85;
+    var T2 = T * T;
+    var T3 = T2 * T;
+    var T4 = T3 * T;
+    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.000000150 * T3 + 0.00000000073 * T4;
+    var E = 1.0 - 0.002516 * T - 0.0000074 * T2;
+    var M = deg2rad(2.5534 + 29.10535670 * k - 0.0000014 * T2 - 0.00000011 * T3);
+    var Mp = deg2rad(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4);
+    var F = deg2rad(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4);
+    var Om = deg2rad(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3);
+    var corr =
+      -0.40720 * Math.sin(Mp) +
+      0.17241 * E * Math.sin(M) +
+      0.01608 * Math.sin(2 * Mp) +
+      0.01039 * Math.sin(2 * F) +
+      0.00739 * E * Math.sin(Mp - M) -
+      0.00514 * E * Math.sin(Mp + M) +
+      0.00208 * E * E * Math.sin(2 * M) -
+      0.00111 * Math.sin(Mp - 2 * F) -
+      0.00057 * Math.sin(Mp + 2 * F) +
+      0.00056 * E * Math.sin(2 * Mp + M) -
+      0.00042 * Math.sin(3 * Mp) +
+      0.00042 * E * Math.sin(M + 2 * F) +
+      0.00038 * E * Math.sin(M - 2 * F) -
+      0.00024 * E * Math.sin(2 * Mp - M) -
+      0.00017 * Math.sin(Om) -
+      0.00007 * Math.sin(Mp + 2 * M) +
+      0.00004 * Math.sin(2 * Mp - 2 * F) +
+      0.00004 * Math.sin(3 * M) +
+      0.00003 * Math.sin(Mp + M - 2 * F) +
+      0.00003 * Math.sin(2 * Mp + 2 * F) -
+      0.00003 * Math.sin(Mp + M + 2 * F) +
+      0.00003 * Math.sin(Mp - M + 2 * F) -
+      0.00002 * Math.sin(Mp - M - 2 * F) -
+      0.00002 * Math.sin(3 * Mp + M) +
+      0.00002 * Math.sin(4 * Mp);
+
+    var A1 = deg2rad(299.77 + 0.107408 * k - 0.009173 * T2);
+    var A2 = deg2rad(251.88 + 0.016321 * k);
+    var A3 = deg2rad(251.83 + 26.651886 * k);
+    var A4 = deg2rad(349.42 + 36.412478 * k);
+    var A5 = deg2rad(84.66 + 18.206239 * k);
+    var A6 = deg2rad(141.74 + 53.303771 * k);
+    var A7 = deg2rad(207.14 + 2.453732 * k);
+    var A8 = deg2rad(154.84 + 7.306860 * k);
+    var A9 = deg2rad(34.52 + 27.261239 * k);
+    var A10 = deg2rad(207.19 + 0.121824 * k);
+    var A11 = deg2rad(291.34 + 1.844379 * k);
+    var A12 = deg2rad(161.72 + 24.198154 * k);
+    var A13 = deg2rad(239.56 + 25.513099 * k);
+    var A14 = deg2rad(331.55 + 3.592518 * k);
+    corr +=
+      0.000325 * Math.sin(A1) + 0.000165 * Math.sin(A2) + 0.000164 * Math.sin(A3) +
+      0.000126 * Math.sin(A4) + 0.000110 * Math.sin(A5) + 0.000062 * Math.sin(A6) +
+      0.000060 * Math.sin(A7) + 0.000056 * Math.sin(A8) + 0.000047 * Math.sin(A9) +
+      0.000042 * Math.sin(A10) + 0.000040 * Math.sin(A11) + 0.000037 * Math.sin(A12) +
+      0.000035 * Math.sin(A13) + 0.000023 * Math.sin(A14);
+    return jde + corr;
+  }
+
+  function twDayNum(jdTw) {
+    return Math.floor(jdTw + 0.5);
+  }
+
+  function getMonth11K(y) {
+    var wsDn = twDayNum(findSolarTermJdTw(y, 270));
+    var k = Math.round((y + 11.5 / 12.0 - 2000.0) * 12.3685);
+    var dt = deltaTDays(y);
+    while (twDayNum(newMoonJde(k + 1) - dt + 8.0 / 24.0) <= wsDn) {
+      k += 1;
+    }
+    while (twDayNum(newMoonJde(k) - dt + 8.0 / 24.0) > wsDn) {
+      k -= 1;
+    }
+    return k;
+  }
+
+  function getLunarAndTermInfo(year, month, day) {
+    var targetDn = twDayNum(jdFromUtc(year, month, day, 0));
+    var k11A = getMonth11K(year - 1);
+    var k11B = getMonth11K(year);
+    var dn11B = twDayNum(newMoonJde(k11B) - deltaTDays(year) + 8.0 / 24.0);
+    var kStart, kEnd, suiYear;
+    if (targetDn >= dn11B) {
+      kStart = k11B;
+      kEnd = getMonth11K(year + 1);
+      suiYear = year;
+    } else {
+      kStart = k11A;
+      kEnd = k11B;
+      suiYear = year - 1;
+    }
+
+    var nMonths = kEnd - kStart;
+    var nms = [];
+    var i, j;
+    var dtMid = deltaTDays(suiYear + 0.5);
+    for (i = 0; i <= nMonths; i++) {
+      nms.push(twDayNum(newMoonJde(kStart + i) - dtMid + 8.0 / 24.0));
+    }
+
+    var leapIdx = -1;
+    if (nMonths === 13) {
+      var zqDns = [];
+      for (i = 0; i < 13; i++) {
+        var deg = (270 + i * 30) % 360;
+        var yDeg = i === 0 ? suiYear : suiYear + 1;
+        zqDns.push(twDayNum(findSolarTermJdTw(yDeg, deg)));
+      }
+      for (i = 1; i < 13; i++) {
+        var hasZq = false;
+        for (j = 0; j < zqDns.length; j++) {
+          if (zqDns[j] >= nms[i] && zqDns[j] < nms[i + 1]) {
+            hasZq = true;
+            break;
+          }
+        }
+        if (!hasZq) {
+          leapIdx = i;
+          break;
+        }
+      }
+    }
+
+    var mIdx = 0;
+    for (i = 0; i < nMonths; i++) {
+      if (targetDn >= nms[i] && targetDn < nms[i + 1]) {
+        mIdx = i;
+        break;
+      }
+    }
+
+    var mNum = 11;
+    var lYear = suiYear;
+    var isLeap = false;
+    for (i = 0; i <= mIdx; i++) {
+      if (i === 0) {
+        mNum = 11;
+        lYear = suiYear;
+        isLeap = false;
+      } else if (i === leapIdx) {
+        isLeap = true;
+      } else {
+        isLeap = false;
+        mNum += 1;
+        if (mNum > 12) {
+          mNum = 1;
+          lYear += 1;
+        }
+      }
+    }
+
+    var lDay = targetDn - nms[mIdx] + 1;
+    var stemIdx = ((lYear - 4) % 10 + 10) % 10;
+    var branchIdx = ((lYear - 4) % 12 + 12) % 12;
+    var ganzhi = STEMS[stemIdx] + BRANCHES[branchIdx] + ZODIACS[branchIdx] + '年';
+    var monthStr = (isLeap ? '閏' : '') + LUNAR_MONTHS[mNum];
+    var dayStr = LUNAR_DAYS[lDay] || (lDay + '日');
+
+    /* Solar Terms: find today's term or next upcoming term */
+    var todayTerm = null;
+    var nextTerm = null;
+    var yearsToCheck = [year, year + 1];
+    for (j = 0; j < yearsToCheck.length; j++) {
+      var cy = yearsToCheck[j];
+      for (i = 0; i < SOLAR_TERMS.length; i++) {
+        var termJd = findSolarTermJdTw(cy, SOLAR_TERMS[i].deg);
+        var termDn = twDayNum(termJd);
+        var diffDays = termDn - targetDn;
+        if (diffDays === 0) {
+          todayTerm = SOLAR_TERMS[i].name;
+        } else if (diffDays > 0 && (!nextTerm || diffDays < nextTerm.days)) {
+          var tYmd = ymdFromJd(termDn);
+          nextTerm = {
+            name: SOLAR_TERMS[i].name,
+            days: diffDays,
+            m: tYmd.m,
+            d: tYmd.d
+          };
+        }
+      }
+    }
+
+    return {
+      text: '農曆 ' + ganzhi + ' ' + monthStr + dayStr,
+      todayTerm: todayTerm,
+      nextTerm: nextTerm
+    };
+  }
+
+  /* =========================================================
+     WMO Weather Codes + Clean Retina SVG Icons
+     ========================================================= */
+  function getWeatherMeta(code, isDay) {
+    var day = isDay !== 0;
+    if (code === 0) return { label: day ? '晴朗無雲' : '晴朗夜空', icon: day ? 'sun' : 'moon' };
+    if (code === 1) return { label: day ? '晴時多雲' : '微雲夜空', icon: day ? 'sun-cloud' : 'moon-cloud' };
+    if (code === 2) return { label: '多雲時晴', icon: day ? 'sun-cloud' : 'moon-cloud' };
+    if (code === 3) return { label: '陰天多雲', icon: 'cloud' };
+    if (code === 45 || code === 48) return { label: '有霧', icon: 'fog' };
+    if (code === 51 || code === 53 || code === 55) return { label: '毛毛細雨', icon: 'drizzle' };
+    if (code === 56 || code === 57) return { label: '凍毛毛雨', icon: 'drizzle' };
+    if (code === 61 || code === 80) return { label: '短暫陣雨', icon: 'rain-light' };
+    if (code === 63 || code === 81) return { label: '中雨陣雨', icon: 'rain' };
+    if (code === 65 || code === 82) return { label: '大雨傾盆', icon: 'rain-heavy' };
+    if (code === 66 || code === 67) return { label: '凍雨', icon: 'rain' };
+    if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) {
+      return { label: '降雪', icon: 'snow' };
+    }
+    if (code === 95 || code === 96 || code === 99) return { label: '雷陣雨', icon: 'storm' };
+    return { label: '多雲', icon: 'cloud' };
+  }
+
+  function renderWeatherSvg(type) {
+    var sun =
+      '<circle cx="32" cy="32" r="12" fill="#fbbf24"/>' +
+      '<g stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round">' +
+      '<line x1="32" y1="8" x2="32" y2="14"/>' +
+      '<line x1="32" y1="50" x2="32" y2="56"/>' +
+      '<line x1="8" y1="32" x2="14" y2="32"/>' +
+      '<line x1="50" y1="32" x2="56" y2="32"/>' +
+      '<line x1="15" y1="15" x2="19.5" y2="19.5"/>' +
+      '<line x1="44.5" y1="44.5" x2="49" y2="49"/>' +
+      '<line x1="49" y1="15" x2="44.5" y2="19.5"/>' +
+      '<line x1="19.5" y1="44.5" x2="15" y2="49"/>' +
+      '</g>';
+
+    var moon =
+      '<path d="M40 16 A16 16 0 1 0 48 44 A13 13 0 1 1 40 16 Z" fill="#fcd34d"/>' +
+      '<circle cx="46" cy="18" r="2" fill="#fef08a"/>' +
+      '<circle cx="51" cy="26" r="1.4" fill="#fef08a"/>';
+
+    var cloudMain =
+      '<path d="M19 46 H46 A10 10 0 0 0 47 26.2 A13 13 0 0 0 22 23 A11 11 0 0 0 19 46 Z" fill="#cbd5e1"/>';
+
+    var cloudLight =
+      '<path d="M18 44 H46 A9 9 0 0 0 47 26.2 A12 12 0 0 0 24 23 A10 10 0 0 0 18 44 Z" fill="#94a3b8"/>';
+
+    var body = '';
+    if (type === 'sun') {
+      body = sun;
+    } else if (type === 'moon') {
+      body = moon;
+    } else if (type === 'sun-cloud') {
+      body =
+        '<circle cx="24" cy="23" r="9.5" fill="#fbbf24"/>' +
+        '<g stroke="#fbbf24" stroke-width="2.6" stroke-linecap="round">' +
+        '<line x1="24" y1="7" x2="24" y2="11"/>' +
+        '<line x1="8" y1="23" x2="12" y2="23"/>' +
+        '<line x1="13" y1="12" x2="16" y2="15"/>' +
+        '<line x1="35" y1="12" x2="32" y2="15"/>' +
+        '</g>' +
+        '<path d="M22 47 H48 A9 9 0 0 0 48.8 29.2 A11.5 11.5 0 0 0 27 26.5 A9.5 9.5 0 0 0 22 47 Z" fill="#cbd5e1"/>';
+    } else if (type === 'moon-cloud') {
+      body =
+        '<path d="M26 11 A10 10 0 1 0 32 29 A8 8 0 1 1 26 11 Z" fill="#fcd34d"/>' +
+        '<path d="M22 47 H48 A9 9 0 0 0 48.8 29.2 A11.5 11.5 0 0 0 27 26.5 A9.5 9.5 0 0 0 22 47 Z" fill="#cbd5e1"/>';
+    } else if (type === 'cloud') {
+      body = cloudMain;
+    } else if (type === 'fog') {
+      body =
+        '<path d="M19 36 H46 A8 8 0 0 0 47 20.2 A11 11 0 0 0 25 18 A9 9 0 0 0 19 36 Z" fill="#cbd5e1"/>' +
+        '<g stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round">' +
+        '<line x1="14" y1="43" x2="48" y2="43"/>' +
+        '<line x1="18" y1="50" x2="44" y2="50"/>' +
+        '</g>';
+    } else if (type === 'drizzle' || type === 'rain-light') {
+      body =
+        '<path d="M18 39 H46 A8.5 8.5 0 0 0 47 22.2 A11.5 11.5 0 0 0 24.5 19.5 A9.5 9.5 0 0 0 18 39 Z" fill="#cbd5e1"/>' +
+        '<g stroke="#38bdf8" stroke-width="3" stroke-linecap="round">' +
+        '<line x1="24" y1="44" x2="21.5" y2="51"/>' +
+        '<line x1="34" y1="44" x2="31.5" y2="51"/>' +
+        '<line x1="44" y1="44" x2="41.5" y2="51"/>' +
+        '</g>';
+    } else if (type === 'rain' || type === 'rain-heavy') {
+      body =
+        '<path d="M18 38 H46 A8.5 8.5 0 0 0 47 21.2 A11.5 11.5 0 0 0 24.5 18.5 A9.5 9.5 0 0 0 18 38 Z" fill="#94a3b8"/>' +
+        '<g stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round">' +
+        '<line x1="21" y1="43" x2="17" y2="54"/>' +
+        '<line x1="30" y1="43" x2="26" y2="54"/>' +
+        '<line x1="39" y1="43" x2="35" y2="54"/>' +
+        (type === 'rain-heavy' ? '<line x1="48" y1="43" x2="44" y2="54"/>' : '') +
+        '</g>';
+    } else if (type === 'storm') {
+      body =
+        '<path d="M18 37 H46 A8.5 8.5 0 0 0 47 20.2 A11.5 11.5 0 0 0 24.5 17.5 A9.5 9.5 0 0 0 18 37 Z" fill="#94a3b8"/>' +
+        '<polygon points="33,38 25,49 31,49 28,58 40,45 34,45" fill="#fbbf24"/>' +
+        '<g stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round">' +
+        '<line x1="20" y1="43" x2="17" y2="50"/>' +
+        '<line x1="45" y1="43" x2="42" y2="50"/>' +
+        '</g>';
+    } else if (type === 'snow') {
+      body =
+        cloudLight +
+        '<g fill="#e0f2fe">' +
+        '<circle cx="22" cy="51" r="2.6"/><circle cx="32" cy="53" r="2.6"/><circle cx="42" cy="51" r="2.6"/>' +
+        '</g>';
+    } else {
+      body = cloudMain;
+    }
+
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+  }
+
+  function getAqiInfo(aqi) {
+    if (aqi === null || aqi === undefined || isNaN(aqi)) {
+      return { label: '--', cls: '' };
+    }
+    var n = Math.round(aqi);
+    if (n <= 50)  return { label: '良好', cls: 'aqi-good' };
+    if (n <= 100) return { label: '普通', cls: 'aqi-mod' };
+    if (n <= 150) return { label: '敏感', cls: 'aqi-usg' };
+    if (n <= 200) return { label: '不良', cls: 'aqi-bad' };
+    return { label: '極差', cls: 'aqi-vbad' };
+  }
+
+  /* =========================================================
+     Theme Logic (Auto Sunrise/Sunset + Optional Bedside Dim)
+     ========================================================= */
+  function resolveActiveTheme(now) {
+    if (settings.theme === 'dark' || settings.theme === 'light' || settings.theme === 'night') {
+      return settings.theme;
+    }
+    var h = now.getHours();
+    if (settings.bedsideNight && (h >= 23 || h < 6)) {
+      return 'night';
+    }
+    if (weatherData && weatherData.daily && weatherData.daily.sunrise && weatherData.daily.sunset) {
+      var sr = parseIsoLocal(weatherData.daily.sunrise[0]);
+      var ss = parseIsoLocal(weatherData.daily.sunset[0]);
+      if (sr && ss) {
+        return (now >= sr && now < ss) ? 'light' : 'dark';
+      }
+    }
+    return (h >= 6 && h < 18) ? 'light' : 'dark';
+  }
+
+  function applyTheme(now) {
+    var active = resolveActiveTheme(now || new Date());
+    var body = document.body;
+    var targetClass = 'theme-' + active;
+    if (body.className !== targetClass) {
+      body.className = targetClass;
+    }
+    var labels = { auto: '自動', dark: '深色', night: '極暗', light: '淺色' };
+    $('theme-label').textContent = labels[settings.theme] || '自動';
+  }
+
+  /* =========================================================
+     Clock, Date, Lunar & Sun Progress Rendering
+     ========================================================= */
+  var WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var SHORT_DAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+  function updateClock() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth() + 1;
+    var d = now.getDate();
+    var h = now.getHours();
+    var min = now.getMinutes();
+    var sec = now.getSeconds();
+
+    var dispH = h;
+    var ampm = '';
+    if (!settings.hour24) {
+      ampm = h < 12 ? '上午' : '下午';
+      dispH = h % 12;
+      if (dispH === 0) dispH = 12;
+    }
+
+    var colonCls = (sec % 2 === 0 || settings.showSec) ? 'clock-colon' : 'clock-colon dim';
+    $('clock-hm').innerHTML = pad2(dispH) + '<span class="' + colonCls + '">:</span>' + pad2(min);
+    $('clock-ampm').textContent = ampm;
+    $('clock-sec').style.display = settings.showSec ? 'block' : 'none';
+    $('clock-sec').textContent = pad2(sec);
+
+    $('date-main').textContent = y + '年' + m + '月' + d + '日 · ' + WEEKDAYS[now.getDay()];
+
+    var dayKey = y + '-' + m + '-' + d;
+    if (dayKey !== lastLunarDayKey) {
+      lastLunarDayKey = dayKey;
+      var lunar = getLunarAndTermInfo(y, m, d);
+      $('lunar-text').textContent = lunar.text;
+      var badge = $('term-badge');
+      if (lunar.todayTerm) {
+        badge.className = 'term-badge today-term';
+        badge.textContent = '今日節氣：' + lunar.todayTerm;
+      } else if (lunar.nextTerm) {
+        badge.className = 'term-badge';
+        badge.textContent = '距離「' + lunar.nextTerm.name + '」' + lunar.nextTerm.days + ' 天 (' + lunar.nextTerm.m + '/' + lunar.nextTerm.d + ')';
+      } else {
+        badge.textContent = '';
+      }
+    }
+
+    updateSunProgress(now);
+    applyTheme(now);
+  }
+
+  function updateSunProgress(now) {
+    if (!weatherData || !weatherData.daily || !weatherData.daily.sunrise || !weatherData.daily.sunset) {
+      return;
+    }
+    var sr = parseIsoLocal(weatherData.daily.sunrise[0]);
+    var ss = parseIsoLocal(weatherData.daily.sunset[0]);
+    if (!sr || !ss) return;
+
+    $('sunrise-label').textContent = '日出 ' + pad2(sr.getHours()) + ':' + pad2(sr.getMinutes());
+    $('sunset-label').textContent = '日落 ' + pad2(ss.getHours()) + ':' + pad2(ss.getMinutes());
+
+    var total = ss.getTime() - sr.getTime();
+    var pct = 0;
+    if (total > 0) {
+      pct = (now.getTime() - sr.getTime()) / total * 100;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+    }
+    $('sun-fill').style.width = pct.toFixed(1) + '%';
+    $('sun-knob').style.left = pct.toFixed(1) + '%';
+  }
+
+  /* =========================================================
+     Weather & AQI Rendering
+     ========================================================= */
+  function renderWeather() {
+    if (!weatherData || !weatherData.current) return;
+    var cur = weatherData.current;
+    var daily = weatherData.daily;
+    var hourly = weatherData.hourly;
+
+    var meta = getWeatherMeta(cur.weather_code, cur.is_day);
+    $('cw-icon').innerHTML = renderWeatherSvg(meta.icon);
+    $('cw-temp').textContent = Math.round(cur.temperature_2m) + '°';
+    $('cw-desc').textContent = meta.label;
+
+    if (daily && daily.temperature_2m_max && daily.temperature_2m_min) {
+      $('cw-hilo').textContent =
+        '最高 ' + Math.round(daily.temperature_2m_max[0]) + '° / 最低 ' + Math.round(daily.temperature_2m_min[0]) + '°';
+    }
+
+    $('m-feels').textContent = Math.round(cur.apparent_temperature) + '°';
+    $('m-wind').textContent = '風速 ' + Math.round(cur.wind_speed_10m || 0) + ' km/h';
+    $('m-hum').textContent = Math.round(cur.relative_humidity_2m) + '%';
+
+    if (daily && daily.uv_index_max && daily.uv_index_max[0] !== undefined) {
+      var uv = Math.round(daily.uv_index_max[0]);
+      var uvLabel = uv <= 2 ? '低量' : (uv <= 5 ? '中量' : (uv <= 7 ? '高量' : '過量'));
+      $('m-uv').textContent = '紫外線 ' + uv + ' (' + uvLabel + ')';
+    }
+
+    /* Find current hour index in hourly array */
+    var now = new Date();
+    var startIdx = 0;
+    var i;
+    if (hourly && hourly.time && hourly.time.length) {
+      for (i = 0; i < hourly.time.length; i++) {
+        var dt = parseIsoLocal(hourly.time[i]);
+        if (dt && dt.getTime() >= now.getTime() - 3599000) {
+          startIdx = i;
+          break;
+        }
+      }
+      var curRainProb = hourly.precipitation_probability ? hourly.precipitation_probability[startIdx] : 0;
+      $('m-rain').textContent = Math.round(curRainProb || 0) + '%';
+      var todayMaxRain = (daily && daily.precipitation_probability_max) ? daily.precipitation_probability_max[0] : null;
+      $('m-rain-sub').textContent = todayMaxRain !== null ? ('今日最高 ' + Math.round(todayMaxRain) + '%') : '本小時預估';
+
+      renderHourly(hourly, startIdx);
+    }
+
+    if (daily && daily.time) {
+      renderDaily(daily);
+    }
+
+    updateSunProgress(now);
+    applyTheme(now);
+  }
+
+  function renderHourly(hourly, startIdx) {
+    var count = 12;
+    var items = [];
+    var i, idx;
+    var minT = 999;
+    var maxT = -999;
+
+    for (i = 0; i < count; i++) {
+      idx = startIdx + i;
+      if (idx >= hourly.time.length) break;
+      var t = hourly.temperature_2m[idx];
+      var p = hourly.precipitation_probability ? hourly.precipitation_probability[idx] : 0;
+      var c = hourly.weather_code[idx];
+      var isDay = hourly.is_day ? hourly.is_day[idx] : 1;
+      var dt = parseIsoLocal(hourly.time[idx]);
+      if (t < minT) minT = t;
+      if (t > maxT) maxT = t;
+      items.push({
+        isNow: i === 0,
+        label: i === 0 ? '現在' : (dt ? (pad2(dt.getHours()) + '時') : ''),
+        temp: Math.round(t),
+        rawTemp: t,
+        rain: Math.round(p || 0),
+        icon: getWeatherMeta(c, isDay).icon
+      });
+    }
+
+    if (!items.length) return;
+
+    /* SVG Smooth Temperature Curve */
+    var w = 600;
+    var h = 76;
+    var padTop = 14;
+    var padBot = 14;
+    var span = (maxT - minT) < 1 ? 1 : (maxT - minT);
+    var stepX = w / items.length;
+    var pts = [];
+    for (i = 0; i < items.length; i++) {
+      var x = stepX * i + stepX / 2;
+      var y = padTop + (1 - (items[i].rawTemp - minT) / span) * (h - padTop - padBot);
+      pts.push({ x: x, y: y });
+    }
+
+    var pathD = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+    for (i = 1; i < pts.length; i++) {
+      var prev = pts[i - 1];
+      var curr = pts[i];
+      var cx = ((prev.x + curr.x) / 2).toFixed(1);
+      pathD += ' C ' + cx + ' ' + prev.y.toFixed(1) + ', ' + cx + ' ' + curr.y.toFixed(1) + ', ' + curr.x.toFixed(1) + ' ' + curr.y.toFixed(1);
+    }
+
+    var areaD = pathD + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + h + ' L ' + pts[0].x.toFixed(1) + ' ' + h + ' Z';
+    var dots = '';
+    for (i = 0; i < pts.length; i++) {
+      dots += '<circle cx="' + pts[i].x.toFixed(1) + '" cy="' + pts[i].y.toFixed(1) + '" r="' + (i === 0 ? '4.5' : '3') + '" fill="' + (i === 0 ? '#fbbf24' : '#38bdf8') + '"/>';
+    }
+
+    var svgHtml =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="tempGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>' +
+      '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>' +
+      '</linearGradient></defs>' +
+      '<path d="' + areaD + '" fill="url(#tempGrad)"/>' +
+      '<path d="' + pathD + '" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>' +
+      dots +
+      '</svg>';
+    $('hourly-chart').innerHTML = svgHtml;
+
+    /* Columns */
+    var colsHtml = '';
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var barH = Math.max(it.rain > 0 ? 12 : 0, it.rain);
+      colsHtml +=
+        '<div class="hour-col' + (it.isNow ? ' is-now' : '') + '">' +
+        '<div class="h-temp">' + it.temp + '°</div>' +
+        '<div class="h-icon">' + renderWeatherSvg(it.icon) + '</div>' +
+        '<div class="h-rain-wrap">' +
+        '<div class="h-rain-bar-bg"><div class="h-rain-bar" style="height:' + barH + '%;"></div></div>' +
+        '<div class="h-rain-pct">' + it.rain + '%</div>' +
+        '</div>' +
+        '<div class="h-time muted">' + it.label + '</div>' +
+        '</div>';
+    }
+    $('hourly-cols').innerHTML = colsHtml;
+  }
+
+  function renderDaily(daily) {
+    var count = Math.min(5, daily.time.length);
+    var globalMin = 999;
+    var globalMax = -999;
+    var i;
+
+    for (i = 0; i < count; i++) {
+      if (daily.temperature_2m_min[i] < globalMin) globalMin = daily.temperature_2m_min[i];
+      if (daily.temperature_2m_max[i] > globalMax) globalMax = daily.temperature_2m_max[i];
+    }
+    var range = (globalMax - globalMin) < 1 ? 1 : (globalMax - globalMin);
+
+    var html = '';
+    for (i = 0; i < count; i++) {
+      var dt = parseIsoLocal(daily.time[i]);
+      var dayLabel = i === 0 ? '今天' : (i === 1 ? '明天' : (dt ? SHORT_DAYS[dt.getDay()] : ''));
+      var dateLabel = dt ? ((dt.getMonth() + 1) + '/' + dt.getDate()) : '';
+      var tMin = Math.round(daily.temperature_2m_min[i]);
+      var tMax = Math.round(daily.temperature_2m_max[i]);
+      var rainP = daily.precipitation_probability_max ? Math.round(daily.precipitation_probability_max[i] || 0) : 0;
+      var icon = getWeatherMeta(daily.weather_code[i], 1).icon;
+
+      var leftPct = ((daily.temperature_2m_min[i] - globalMin) / range) * 100;
+      var widthPct = ((daily.temperature_2m_max[i] - daily.temperature_2m_min[i]) / range) * 100;
+      if (widthPct < 10) widthPct = 10;
+      if (leftPct + widthPct > 100) leftPct = 100 - widthPct;
+
+      html +=
+        '<div class="day-row">' +
+        '<div class="d-name-wrap"><span class="d-name">' + dayLabel + '</span><span class="d-date muted">' + dateLabel + '</span></div>' +
+        '<div class="d-icon">' + renderWeatherSvg(icon) + '</div>' +
+        '<div class="d-rain">💧' + rainP + '%</div>' +
+        '<div class="d-min muted">' + tMin + '°</div>' +
+        '<div class="d-bar-track"><div class="d-bar-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%;"></div></div>' +
+        '<div class="d-max">' + tMax + '°</div>' +
+        '</div>';
+    }
+    $('daily-list').innerHTML = html;
+  }
+
+  function renderAqi() {
+    if (!aqiData || !aqiData.current) return;
+    var aqi = aqiData.current.us_aqi;
+    var pm25 = aqiData.current.pm2_5;
+    var info = getAqiInfo(aqi);
+
+    var valEl = $('m-aqi');
+    valEl.className = 'metric-val ' + info.cls;
+    if (aqi !== null && aqi !== undefined) {
+      valEl.innerHTML = Math.round(aqi) + '<span class="aqi-tag">' + info.label + '</span>';
+    } else {
+      valEl.textContent = '--';
+    }
+    $('m-pm25').textContent = (pm25 !== null && pm25 !== undefined) ? ('PM2.5 ' + Math.round(pm25)) : 'PM2.5 --';
+  }
+
+  /* =========================================================
+     Data Fetching (Auto-supports Local Proxy & Direct Static)
+     ========================================================= */
+  function setStatus(state, text) {
+    var dot = $('status-dot');
+    dot.className = 'status-dot' + (state === 'warn' ? ' warn' : (state === 'err' ? ' err' : ''));
+    $('status-text').textContent = text;
+  }
+
+  function buildUrls(city, viaProxy) {
+    var lat = city.lat.toFixed(4);
+    var lon = city.lon.toFixed(4);
+    if (viaProxy) {
+      return {
+        weather: '/api/weather?lat=' + lat + '&lon=' + lon,
+        aqi: '/api/aqi?lat=' + lat + '&lon=' + lon
+      };
+    }
+    return {
+      weather:
+        'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+        '&timezone=Asia%2FTaipei&forecast_days=6' +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max',
+      aqi:
+        'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon +
+        '&timezone=Asia%2FTaipei&current=us_aqi,pm2_5,pm10'
+    };
+  }
+
+  function loadCacheForCity(cityId) {
+    var raw = safeGetStorage(CACHE_PREFIX + cityId);
+    if (!raw) return false;
+    try {
+      var obj = JSON.parse(raw);
+      if (obj && obj.weather) {
+        weatherData = obj.weather;
+        aqiData = obj.aqi || null;
+        renderWeather();
+        renderAqi();
+        if (obj.savedAt) {
+          setStatus('warn', '快取資料 · ' + obj.savedAt + '（更新中…）');
+        }
+        return true;
+      }
+    } catch (e) {
+      /* ignore corrupt cache */
+    }
+    return false;
+  }
+
+  function saveCacheForCity(cityId, savedAtStr) {
+    safeSetStorage(CACHE_PREFIX + cityId, JSON.stringify({
+      weather: weatherData,
+      aqi: aqiData,
+      savedAt: savedAtStr
+    }));
+  }
+
+  function scheduleNextFetch(ms) {
+    if (fetchTimer) clearTimeout(fetchTimer);
+    fetchTimer = setTimeout(function () {
+      fetchAllData(false);
+    }, ms);
+  }
+
+  function fetchAllData(isManual) {
+    function runWithTarget(city) {
+      activeTarget = city;
+      $('city-label').textContent = city.name;
+      updateLocInfoBar();
+      if (isManual) {
+        setStatus('warn', '正在更新 ' + city.name + ' 天氣…');
+      }
+
+      var canTryProxy = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                        window.location.hostname !== '' &&
+                        useLocalProxy !== false;
+
+      function doFetch(viaProxy) {
+        var urls = buildUrls(city, viaProxy);
+        xhrGetJson(urls.weather, 12000, function (wJson) {
+          if (!wJson || !wJson.current) {
+            if (viaProxy) {
+              useLocalProxy = false;
+              doFetch(false);
+              return;
+            }
+            handleFetchFail();
+            return;
+          }
+          if (viaProxy) useLocalProxy = true;
+          weatherData = wJson;
+          renderWeather();
+
+          var now = new Date();
+          lastSuccessTime = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+          setStatus('ok', lastSuccessTime + ' 更新');
+          saveCacheForCity(settings.cityId, lastSuccessTime);
+          scheduleNextFetch(15 * 60 * 1000); /* 15 min normal refresh */
+
+          /* Fetch AQI right after weather succeeds */
+          xhrGetJson(urls.aqi, 10000, function (aJson) {
+            if (aJson && aJson.current) {
+              aqiData = aJson;
+              renderAqi();
+              saveCacheForCity(settings.cityId, lastSuccessTime);
+            }
+          }, function () {
+            /* AQI is optional; keep weather intact */
+          });
+        }, function () {
+          if (viaProxy) {
+            useLocalProxy = false;
+            doFetch(false);
+          } else {
+            handleFetchFail();
+          }
+        });
+      }
+
+      function handleFetchFail() {
+        if (weatherData) {
+          setStatus('warn', '離線快取' + (lastSuccessTime ? ' · ' + lastSuccessTime : '') + '（稍後重試）');
+        } else {
+          setStatus('err', '無法連線天氣伺服器（2 分鐘後重試）');
+        }
+        scheduleNextFetch(2 * 60 * 1000); /* Retry in 2 minutes */
+      }
+
+      doFetch(canTryProxy);
+    }
+
+    if (settings.cityId === 'auto') {
+      if (autoLocation && !isManual) {
+        activeTarget = autoLocation;
+        $('city-label').textContent = autoLocation.name;
+        updateLocInfoBar();
+      } else {
+        $('city-label').textContent = '自動定位中…';
+        setStatus('warn', '正在偵測目前位置…');
+      }
+      detectAutoLocation(function (loc) {
+        runWithTarget(loc);
+      });
+    } else if (settings.cityId === 'custom' && customLocation) {
+      runWithTarget(customLocation);
+    } else {
+      runWithTarget(getCityById(settings.cityId));
+    }
+  }
+
+  /* =========================================================
+     UI Modals & Event Bindings
+     ========================================================= */
+  function renderCityGrid() {
+    var autoCls = 'city-chip full-row' + (settings.cityId === 'auto' ? ' active' : '');
+    var html = '<button type="button" class="' + autoCls + '" data-city="auto">🎯 自動定位（HTTPS 高精準到區／里，區網改 IP 定位）</button>';
+    var i;
+    for (i = 0; i < CITIES.length; i++) {
+      var c = CITIES[i];
+      var cls = 'city-chip' + (c.id === settings.cityId ? ' active' : '');
+      html += '<button type="button" class="' + cls + '" data-city="' + c.id + '">' + c.name + '</button>';
+    }
+    $('city-grid').innerHTML = html;
+    updateLocInfoBar();
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function performLocationSearch() {
+    var q = ($('loc-search-input').value || '').replace(/^\s+|\s+$/g, '');
+    var box = $('loc-search-results');
+    if (!q) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = '<div class="muted" style="font-size:13px;padding:6px 2px;">搜尋「' + escapeHtml(q) + '」中…</div>';
+
+    var encoded = encodeURIComponent(q);
+    var canProxy = (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                   window.location.hostname !== '' &&
+                   useLocalProxy !== false;
+
+    function renderItems(items) {
+      if (!items || !items.length) {
+        box.innerHTML = '<div class="muted" style="font-size:13px;padding:6px 2px;">找不到相符的台灣地點，請換關鍵字（例如「板橋」「大安區」「竹北」）。</div>';
+        return;
+      }
+      var html = '';
+      var i;
+      for (i = 0; i < items.length; i++) {
+        var it = items[i];
+        html +=
+          '<button type="button" class="search-item" data-lat="' + it.lat + '" data-lon="' + it.lon + '" data-name="' + escapeHtml(it.name) + '">' +
+          '📍 ' + escapeHtml(it.name) +
+          '<small>' + escapeHtml(it.sub || '') + ' (' + it.lat.toFixed(4) + ', ' + it.lon.toFixed(4) + ')</small>' +
+          '</button>';
+      }
+      box.innerHTML = html;
+    }
+
+    function normalizeOpenMeteo(data) {
+      var out = [];
+      var list = (data && data.results) ? data.results : [];
+      var i, r, parts, name;
+      for (i = 0; i < list.length; i++) {
+        r = list[i];
+        parts = [];
+        if (r.admin1 && r.admin1 !== r.name) parts.push(r.admin1);
+        if (r.admin2 && r.admin2 !== r.name && r.admin2 !== r.admin1) parts.push(r.admin2);
+        name = (parts.length ? (parts[0] + ' ') : '') + r.name;
+        out.push({
+          name: name,
+          sub: parts.join(' · ') || '台灣',
+          lat: parseFloat(r.latitude),
+          lon: parseFloat(r.longitude)
+        });
+      }
+      return out;
+    }
+
+    function tryOpenMeteoDirect() {
+      var url = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encoded + '&count=8&language=zh&countryCode=TW&format=json';
+      xhrGetJson(url, 8000, function (d) {
+        renderItems(normalizeOpenMeteo(d));
+      }, function () {
+        box.innerHTML = '<div class="muted" style="font-size:13px;padding:6px 2px;">搜尋失敗，請確認網路連線後重試。</div>';
+      });
+    }
+
+    if (canProxy) {
+      xhrGetJson('/api/search?q=' + encoded, 8000, function (d) {
+        if (d && d.items) {
+          useLocalProxy = true;
+          renderItems(d.items);
+        } else {
+          tryOpenMeteoDirect();
+        }
+      }, tryOpenMeteoDirect);
+    } else {
+      tryOpenMeteoDirect();
+    }
+  }
+
+  function applyCustomCoords() {
+    var rawCoord = ($('coord-latlon-input').value || '').replace(/^\s+|\s+$/g, '');
+    var rawName = ($('coord-name-input').value || '').replace(/^\s+|\s+$/g, '');
+    var parts = rawCoord.split(/[\s,，]+/);
+    if (parts.length < 2) {
+      $('loc-info-bar').textContent = '⚠️ 請輸入正確經緯度，例如：25.0123, 121.4654';
+      return;
+    }
+    var lat = parseFloat(parts[0]);
+    var lon = parseFloat(parts[1]);
+    if (isNaN(lat) || isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      $('loc-info-bar').textContent = '⚠️ 經緯度範圍不正確，請重新確認。';
+      return;
+    }
+    var loc = {
+      id: 'custom',
+      name: rawName || (lat.toFixed(3) + ', ' + lon.toFixed(3)),
+      lat: lat,
+      lon: lon,
+      source: 'custom'
+    };
+    saveCustomLocation(loc);
+    settings.cityId = 'custom';
+    saveSettings();
+    $('modal-city').className = 'modal-backdrop';
+    weatherData = null;
+    aqiData = null;
+    fetchAllData(true);
+
+    if (!rawName) {
+      reverseGeocode(lat, lon, function (precise) {
+        if (precise && settings.cityId === 'custom') {
+          loc.name = precise;
+          saveCustomLocation(loc);
+          activeTarget = loc;
+          $('city-label').textContent = precise;
+          updateLocInfoBar();
+        }
+      });
+    }
+  }
+
+  function syncSettingsUI() {
+    var groups = [
+      { id: 'seg-theme',   val: settings.theme },
+      { id: 'seg-bedside', val: settings.bedsideNight ? '1' : '0' },
+      { id: 'seg-hour24',  val: settings.hour24 ? '1' : '0' },
+      { id: 'seg-sec',     val: settings.showSec ? '1' : '0' }
+    ];
+    var g, btns, i;
+    for (g = 0; g < groups.length; g++) {
+      btns = $(groups[g].id).getElementsByTagName('button');
+      for (i = 0; i < btns.length; i++) {
+        var isAct = btns[i].getAttribute('data-val') === groups[g].val;
+        btns[i].className = 'seg-btn' + (isAct ? ' active' : '');
+      }
+    }
+  }
+
+  function bindSegGroup(id, onPick) {
+    $(id).addEventListener('click', function (e) {
+      var target = e.target;
+      while (target && target !== this && target.tagName !== 'BUTTON') {
+        target = target.parentNode;
+      }
+      if (target && target.tagName === 'BUTTON') {
+        onPick(target.getAttribute('data-val'));
+        saveSettings();
+        syncSettingsUI();
+        updateClock();
+      }
+    });
+  }
+
+  function initUI() {
+    renderCityGrid();
+    syncSettingsUI();
+
+    $('btn-city').addEventListener('click', function () {
+      renderCityGrid();
+      $('loc-search-results').innerHTML = '';
+      $('modal-city').className = 'modal-backdrop open';
+    });
+
+    $('btn-loc-search').addEventListener('click', performLocationSearch);
+    $('loc-search-input').addEventListener('keydown', function (e) {
+      if (e.keyCode === 13) performLocationSearch();
+    });
+
+    $('loc-search-results').addEventListener('click', function (e) {
+      var target = e.target;
+      while (target && target !== this && target.tagName !== 'BUTTON') {
+        target = target.parentNode;
+      }
+      if (target && target.getAttribute && target.getAttribute('data-lat')) {
+        var lat = parseFloat(target.getAttribute('data-lat'));
+        var lon = parseFloat(target.getAttribute('data-lon'));
+        var name = target.getAttribute('data-name') || '自訂地點';
+        if (!isNaN(lat) && !isNaN(lon)) {
+          saveCustomLocation({ id: 'custom', name: name, lat: lat, lon: lon, source: 'custom' });
+          settings.cityId = 'custom';
+          saveSettings();
+          $('modal-city').className = 'modal-backdrop';
+          weatherData = null;
+          aqiData = null;
+          fetchAllData(true);
+        }
+      }
+    });
+
+    $('btn-coord-apply').addEventListener('click', applyCustomCoords);
+
+    $('close-city').addEventListener('click', function () {
+      $('modal-city').className = 'modal-backdrop';
+    });
+
+    $('modal-city').addEventListener('click', function (e) {
+      if (e.target === this) {
+        this.className = 'modal-backdrop';
+      }
+    });
+
+    $('city-grid').addEventListener('click', function (e) {
+      var target = e.target;
+      if (target && target.getAttribute && target.getAttribute('data-city')) {
+        settings.cityId = target.getAttribute('data-city');
+        saveSettings();
+        $('modal-city').className = 'modal-backdrop';
+        weatherData = null;
+        aqiData = null;
+        loadCacheForCity(settings.cityId);
+        fetchAllData(true);
+      }
+    });
+
+    $('btn-refresh').addEventListener('click', function () {
+      fetchAllData(true);
+    });
+
+    $('btn-theme').addEventListener('click', function () {
+      var order = ['auto', 'dark', 'night', 'light'];
+      var idx = order.indexOf(settings.theme);
+      settings.theme = order[(idx + 1) % order.length];
+      saveSettings();
+      syncSettingsUI();
+      applyTheme(new Date());
+    });
+
+    $('btn-settings').addEventListener('click', function () {
+      syncSettingsUI();
+      $('modal-settings').className = 'modal-backdrop open';
+    });
+
+    $('close-settings').addEventListener('click', function () {
+      $('modal-settings').className = 'modal-backdrop';
+    });
+
+    $('modal-settings').addEventListener('click', function (e) {
+      if (e.target === this) {
+        this.className = 'modal-backdrop';
+      }
+    });
+
+    bindSegGroup('seg-theme', function (v) { settings.theme = v; });
+    bindSegGroup('seg-bedside', function (v) { settings.bedsideNight = (v === '1'); });
+    bindSegGroup('seg-hour24', function (v) { settings.hour24 = (v === '1'); });
+    bindSegGroup('seg-sec', function (v) { settings.showSec = (v === '1'); });
+
+    /* Subtle pixel shift every 10 minutes to prevent LCD image retention */
+    var offsets = [[0, 0], [2, 0], [2, 2], [0, 2], [-2, 2], [-2, 0], [-2, -2], [0, -2]];
+    setInterval(function () {
+      shiftIndex = (shiftIndex + 1) % offsets.length;
+      var ox = offsets[shiftIndex][0];
+      var oy = offsets[shiftIndex][1];
+      var appEl = $('app');
+      appEl.style.webkitTransform = 'translate(' + ox + 'px,' + oy + 'px)';
+      appEl.style.transform = 'translate(' + ox + 'px,' + oy + 'px)';
+    }, 10 * 60 * 1000);
+  }
+
+  /* ---------- Boot ---------- */
+  initUI();
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadCacheForCity(settings.cityId);
+  fetchAllData(false);
+})();
+</script>
+</body>
+</html>
