@@ -1070,6 +1070,60 @@ body.theme-light .modal-box {
   background-color: rgba(148, 163, 184, 0.12);
 }
 
+/* ---------- Standby Black Screen Overlay (Touch to Wake) ---------- */
+#sleep-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  background-color: #000000;
+  opacity: 0;
+  pointer-events: none;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-transition: opacity 0.55s ease;
+  transition: opacity 0.55s ease;
+}
+
+#sleep-overlay.sleeping {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sleep-clock-wrap {
+  text-align: center;
+  -webkit-transition: -webkit-transform 1.2s ease;
+  transition: transform 1.2s ease;
+}
+
+.sleep-time {
+  font-size: 76px;
+  font-weight: 600;
+  letter-spacing: -2px;
+  color: #2b2823;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sleep-sub {
+  margin-top: 10px;
+  font-size: 18px;
+  color: #22201c;
+  font-variant-numeric: tabular-nums;
+}
+
+#sleep-overlay.pure-black .sleep-clock-wrap {
+  display: none;
+}
+
 /* ---------- Portrait Mode (iPad 768x1024) ---------- */
 @media (orientation: portrait), (max-width: 820px) {
   #app {
@@ -1151,6 +1205,7 @@ body.theme-light .modal-box {
       </div>
     </div>
     <div class="topbar-right">
+      <button type="button" class="pill-btn" id="btn-sleep" title="立即進入暗屏待機">🌙 暗屏</button>
       <button type="button" class="pill-btn" id="btn-refresh" title="立即更新">↻ 更新</button>
       <button type="button" class="pill-btn" id="btn-theme">🌓 <span id="theme-label">自動</span></button>
       <button type="button" class="pill-btn" id="btn-settings">⚙ 設定</button>
@@ -1330,12 +1385,45 @@ body.theme-light .modal-box {
       </div>
     </div>
 
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">閒置自動暗屏（觸控螢幕喚醒）</div>
+        <div class="setting-sub">無操作達指定時間即轉暗屏，輕觸任意處立刻亮起</div>
+      </div>
+      <div class="seg-group" id="seg-idle">
+        <button type="button" class="seg-btn" data-val="0">關閉</button>
+        <button type="button" class="seg-btn" data-val="1">1分</button>
+        <button type="button" class="seg-btn" data-val="3">3分</button>
+        <button type="button" class="seg-btn" data-val="5">5分</button>
+        <button type="button" class="seg-btn" data-val="15">15分</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">暗屏待機樣式</div>
+        <div class="setting-sub">「全黑」最不刺眼；「極暗時鐘」可微弱看時間</div>
+      </div>
+      <div class="seg-group" id="seg-sleepstyle">
+        <button type="button" class="seg-btn" data-val="black">全黑畫面</button>
+        <button type="button" class="seg-btn" data-val="clock">極暗時鐘</button>
+      </div>
+    </div>
+
     <div class="modal-tip">
       💡 <b>iPad Air 1（iOS 12）專用螢幕小提示：</b><br>
       1. 在 Safari 點「分享」→「加入主畫面」，從主畫面開啟即可隱藏網址列全螢幕。<br>
       2. 至「設定」→「螢幕顯示與亮度」→「自動鎖定」選「永不」。<br>
-      3. 畫面每 10 分鐘會自動微幅位移 2px 保護螢幕；天氣與空氣品質每 15 分鐘自動更新。
+      3. 若放床頭覺得 LCD 全黑仍有微光，可至「設定」→「一般」→「輔助使用」→「顯示器調節」開啟「降低白點值」。
     </div>
+  </div>
+</div>
+
+<!-- Touch-to-Wake Standby Black Screen Overlay -->
+<div id="sleep-overlay" class="pure-black">
+  <div class="sleep-clock-wrap" id="sleep-clock-wrap">
+    <div class="sleep-time" id="sleep-time">--:--</div>
+    <div class="sleep-sub" id="sleep-sub">輕觸螢幕喚醒</div>
   </div>
 </div>
 
@@ -1377,7 +1465,9 @@ body.theme-light .modal-box {
     theme: 'auto',      /* auto | dark | night | light */
     bedsideNight: true, /* auto mode switches to ultra-dark 23:00-06:00 */
     hour24: true,
-    showSec: true
+    showSec: true,
+    idleSleepMin: 3,    /* 0=off, or minutes before standby black screen */
+    sleepStyle: 'black' /* 'black' | 'clock' */
   };
 
   var STORAGE_KEY = 'tw_ipad_weather_settings_v1';
@@ -1396,6 +1486,9 @@ body.theme-light .modal-box {
   var useLocalProxy = null; /* null=auto-detect, true=use /api/*, false=direct Open-Meteo */
   var shiftIndex = 0;
   var fetchTimer = null;
+  var idleTimer = null;
+  var isSleeping = false;
+  var sleepDriftIdx = 0;
 
   /* ---------- Utilities ---------- */
   function $(id) {
@@ -1437,7 +1530,9 @@ body.theme-light .modal-box {
       theme: DEFAULT_SETTINGS.theme,
       bedsideNight: DEFAULT_SETTINGS.bedsideNight,
       hour24: DEFAULT_SETTINGS.hour24,
-      showSec: DEFAULT_SETTINGS.showSec
+      showSec: DEFAULT_SETTINGS.showSec,
+      idleSleepMin: DEFAULT_SETTINGS.idleSleepMin,
+      sleepStyle: DEFAULT_SETTINGS.sleepStyle
     };
     var raw = safeGetStorage(STORAGE_KEY);
     if (raw) {
@@ -1449,6 +1544,8 @@ body.theme-light .modal-box {
           if (typeof parsed.bedsideNight === 'boolean') out.bedsideNight = parsed.bedsideNight;
           if (typeof parsed.hour24 === 'boolean') out.hour24 = parsed.hour24;
           if (typeof parsed.showSec === 'boolean') out.showSec = parsed.showSec;
+          if (typeof parsed.idleSleepMin === 'number' && !isNaN(parsed.idleSleepMin)) out.idleSleepMin = parsed.idleSleepMin;
+          if (parsed.sleepStyle === 'black' || parsed.sleepStyle === 'clock') out.sleepStyle = parsed.sleepStyle;
         }
       } catch (e) {
         /* fallback to defaults */
@@ -2282,6 +2379,21 @@ body.theme-light .modal-box {
     $('clock-sec').style.display = settings.showSec ? 'block' : 'none';
     $('clock-sec').textContent = pad2(sec);
 
+    /* Keep standby ultra-dim clock synced */
+    var sleepTimeEl = $('sleep-time');
+    if (sleepTimeEl) {
+      sleepTimeEl.textContent = pad2(dispH) + ':' + pad2(min);
+    }
+    var sleepSubEl = $('sleep-sub');
+    if (sleepSubEl) {
+      if (weatherData && weatherData.current) {
+        var sMeta = getWeatherMeta(weatherData.current.weather_code, weatherData.current.is_day);
+        sleepSubEl.textContent = Math.round(weatherData.current.temperature_2m) + '° · ' + sMeta.label;
+      } else {
+        sleepSubEl.textContent = '輕觸螢幕喚醒';
+      }
+    }
+
     $('date-main').textContent = y + '年' + m + '月' + d + '日 · ' + WEEKDAYS[now.getDay()];
 
     var dayKey = y + '-' + m + '-' + d;
@@ -2824,10 +2936,12 @@ body.theme-light .modal-box {
 
   function syncSettingsUI() {
     var groups = [
-      { id: 'seg-theme',   val: settings.theme },
-      { id: 'seg-bedside', val: settings.bedsideNight ? '1' : '0' },
-      { id: 'seg-hour24',  val: settings.hour24 ? '1' : '0' },
-      { id: 'seg-sec',     val: settings.showSec ? '1' : '0' }
+      { id: 'seg-theme',      val: settings.theme },
+      { id: 'seg-bedside',    val: settings.bedsideNight ? '1' : '0' },
+      { id: 'seg-hour24',     val: settings.hour24 ? '1' : '0' },
+      { id: 'seg-sec',        val: settings.showSec ? '1' : '0' },
+      { id: 'seg-idle',       val: String(settings.idleSleepMin) },
+      { id: 'seg-sleepstyle', val: settings.sleepStyle }
     ];
     var g, btns, i;
     for (g = 0; g < groups.length; g++) {
@@ -2836,6 +2950,54 @@ body.theme-light .modal-box {
         var isAct = btns[i].getAttribute('data-val') === groups[g].val;
         btns[i].className = 'seg-btn' + (isAct ? ' active' : '');
       }
+    }
+  }
+
+  /* ---------- Standby Black Screen & Touch-to-Wake ---------- */
+  function isModalOpen() {
+    return $('modal-city').className.indexOf('open') !== -1 ||
+           $('modal-settings').className.indexOf('open') !== -1;
+  }
+
+  function applySleepOverlayClass() {
+    var ov = $('sleep-overlay');
+    if (!ov) return;
+    var cls = (settings.sleepStyle === 'black' ? 'pure-black' : '') + (isSleeping ? ' sleeping' : '');
+    ov.className = cls.replace(/^\s+|\s+$/g, '');
+  }
+
+  function enterSleep() {
+    if (isModalOpen()) {
+      resetIdleTimer();
+      return;
+    }
+    isSleeping = true;
+    applySleepOverlayClass();
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+  }
+
+  function wakeFromSleep(e) {
+    if (!isSleeping) return;
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    isSleeping = false;
+    applySleepOverlayClass();
+    resetIdleTimer();
+  }
+
+  function resetIdleTimer() {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
+    }
+    if (isSleeping) return;
+    if (settings.idleSleepMin > 0) {
+      idleTimer = setTimeout(function () {
+        enterSleep();
+      }, settings.idleSleepMin * 60 * 1000);
     }
   }
 
@@ -2915,6 +3077,11 @@ body.theme-light .modal-box {
       }
     });
 
+    $('btn-sleep').addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      enterSleep();
+    });
+
     $('btn-refresh').addEventListener('click', function () {
       fetchAllData(true);
     });
@@ -2947,9 +3114,38 @@ body.theme-light .modal-box {
     bindSegGroup('seg-bedside', function (v) { settings.bedsideNight = (v === '1'); });
     bindSegGroup('seg-hour24', function (v) { settings.hour24 = (v === '1'); });
     bindSegGroup('seg-sec', function (v) { settings.showSec = (v === '1'); });
+    bindSegGroup('seg-idle', function (v) {
+      settings.idleSleepMin = parseInt(v, 10) || 0;
+      resetIdleTimer();
+    });
+    bindSegGroup('seg-sleepstyle', function (v) {
+      settings.sleepStyle = (v === 'clock') ? 'clock' : 'black';
+      applySleepOverlayClass();
+    });
 
-    /* Subtle pixel shift every 10 minutes to prevent LCD image retention */
+    /* Touch-to-wake listeners on standby black overlay */
+    var sleepOv = $('sleep-overlay');
+    if (sleepOv) {
+      sleepOv.addEventListener('touchstart', wakeFromSleep, false);
+      sleepOv.addEventListener('click', wakeFromSleep, false);
+    }
+
+    /* Reset idle timer on any interaction while awake */
+    var activityHandler = function () {
+      if (!isSleeping) {
+        resetIdleTimer();
+      }
+    };
+    document.addEventListener('touchstart', activityHandler, false);
+    document.addEventListener('click', activityHandler, false);
+    document.addEventListener('keydown', activityHandler, false);
+
+    applySleepOverlayClass();
+    resetIdleTimer();
+
+    /* Subtle pixel shift every 10 minutes (plus gentle drift for dim standby clock) */
     var offsets = [[0, 0], [2, 0], [2, 2], [0, 2], [-2, 2], [-2, 0], [-2, -2], [0, -2]];
+    var sleepDrifts = [[0, 0], [36, -24], [-32, 28], [28, 30], [-38, -20], [12, -34]];
     setInterval(function () {
       shiftIndex = (shiftIndex + 1) % offsets.length;
       var ox = offsets[shiftIndex][0];
@@ -2957,6 +3153,15 @@ body.theme-light .modal-box {
       var appEl = $('app');
       appEl.style.webkitTransform = 'translate(' + ox + 'px,' + oy + 'px)';
       appEl.style.transform = 'translate(' + ox + 'px,' + oy + 'px)';
+
+      sleepDriftIdx = (sleepDriftIdx + 1) % sleepDrifts.length;
+      var sw = $('sleep-clock-wrap');
+      if (sw) {
+        var sx = sleepDrifts[sleepDriftIdx][0];
+        var sy = sleepDrifts[sleepDriftIdx][1];
+        sw.style.webkitTransform = 'translate(' + sx + 'px,' + sy + 'px)';
+        sw.style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
+      }
     }, 10 * 60 * 1000);
   }
 
